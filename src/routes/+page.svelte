@@ -7,7 +7,7 @@
   import Icon from '$lib/components/Icon.svelte';
   import Cursor from '$lib/components/Cursor.svelte';
   import ScrollUI from '$lib/components/ScrollUI.svelte';
-  import { reveal, magnetic, countUp, tilt as tiltAction } from '$lib/motion.js';
+  import { reveal, magnetic, countUp, tilt as tiltAction, skel } from '$lib/motion.js';
   import { fade, fly, scale, slide as slideT } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
   import { profile, projects, stack, highlights, expertise, techIcons } from '$lib/data.js';
@@ -136,7 +136,7 @@
     <div class="card-wrap seq-card" role="presentation" onmousemove={onTilt} onmouseleave={() => (tilt = { x: 0, y: 0 })}>
       <button class="card" class:gray onclick={() => (gray = !gray)} aria-pressed={gray} aria-label="Tap to switch the photo between color and black and white"
         style="transform: rotateX({tilt.x}deg) rotateY({tilt.y}deg)">
-        <img class="pic" src="/portrait.webp" alt={profile.name} draggable="false" />
+        <span class="pic-wrap sk"><img class="pic" src="/portrait.webp" alt={profile.name} draggable="false" use:skel /></span>
         <div class="grid-ov" aria-hidden="true"></div>
         <div class="card-top mono"><span>{profile.handle}</span><span>06 · PORTRAIT</span></div>
         <div class="card-bot mono"><span>{profile.name.toUpperCase()}</span><span class="g">● AVAILABLE</span></div>
@@ -173,9 +173,9 @@
   <div class="bento">
     {#each shown as p, i (p.id)}
       <button class="proj" class:wide={i === 0 && filter === 'All'} onclick={() => openProject(p)} use:reveal={{ delay: (i % 2) * 120 }} use:tiltAction>
-        <div class="thumb" style="background:{p.accent}">
+        <div class="thumb" class:sk={p.images.length} style="background:{p.accent}">
           <span class="big serif">{p.title}</span>
-          {#if p.images.length}<img class="shot" src={p.images[0].src} alt="{p.title} screenshot" loading="lazy" onerror={hideBroken} />{/if}
+          {#if p.images.length}<img class="shot" src={p.images[0].src} alt="{p.title} screenshot" loading="lazy" onerror={hideBroken} use:skel />{/if}
           {#if p.logo}<img class="plogo" src={p.logo} alt="" loading="lazy" onerror={hideBroken} />{/if}
           <span class="live mono"><i></i> Live</span>
         </div>
@@ -274,8 +274,8 @@
   </div>
   <div class="gallery">
     {#each shots as s, i}
-      <button class="g-item" onclick={() => (lightbox = s)} use:reveal={{ delay: (i % 3) * 90 }}>
-        <img src={s.src} alt={s.caption} loading="lazy" onerror={hideBroken} />
+      <button class="g-item sk" onclick={() => (lightbox = s)} use:reveal={{ delay: (i % 3) * 90 }}>
+        <img src={s.src} alt={s.caption} loading="lazy" onerror={hideBroken} use:skel />
         <span class="mono g-cap">{s.project.title} · {s.caption}</span>
       </button>
     {/each}
@@ -340,7 +340,20 @@
               <img class="main" class:ready={imgLoaded} src={current.images[slide].src} alt={current.images[slide].caption}
                 onload={() => (imgLoaded = true)} draggable="false" />
             {/key}
-            {#if !imgLoaded}<span class="shimmer" aria-hidden="true"></span>{/if}
+            {#if !imgLoaded}
+              <div class="sk-frame" aria-hidden="true" out:fade={{ duration: 300 }}>
+                <span class="sk-bar f-nav"></span>
+                <div class="f-copy">
+                  <span class="sk-bar f-tag"></span>
+                  <span class="sk-bar f-h1"></span>
+                  <span class="sk-bar f-h2"></span>
+                  <span class="sk-bar f-l"></span>
+                  <span class="sk-bar f-l s"></span>
+                  <div class="f-btns"><span class="sk-bar f-btn"></span><span class="sk-bar f-btn"></span></div>
+                </div>
+                <span class="sk-bar f-art"></span>
+              </div>
+            {/if}
             {#if n > 1}
               <button class="nav-b l" aria-label="Previous image" onclick={() => step(-1)}>‹</button>
               <button class="nav-b r" aria-label="Next image" onclick={() => step(1)}>›</button>
@@ -355,7 +368,7 @@
           {#if n > 1}
             <div class="thumbs" bind:this={thumbsEl}>
               {#each current.images as im, k}
-                <button class:on={k === slide} onclick={() => (slide = k)} aria-label="Show {im.caption}"><img src={im.src} alt="" loading="lazy" /></button>
+                <button class="sk" class:on={k === slide} onclick={() => (slide = k)} aria-label="Show {im.caption}"><img src={im.src} alt="" loading="lazy" use:skel /></button>
               {/each}
             </div>
           {/if}
@@ -471,6 +484,7 @@
   .card { display: block; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; pointer-events: none;
     transition: filter .6s cubic-bezier(.2,.7,.2,1); }
+  .pic-wrap { position: absolute; inset: 0; display: block; }
   .card.gray .pic { filter: grayscale(1) contrast(1.1); }
   .card:active { scale: .985; }
   .grid-ov { position: absolute; inset: 0; pointer-events: none;
@@ -568,8 +582,14 @@
   .carousel .bg { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(28px) brightness(.55) saturate(1.2); }
   .carousel .main { position: relative; width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0; transform: scale(.985); transition: opacity .45s, transform .6s cubic-bezier(.2,.7,.2,1); }
   .carousel .main.ready { opacity: 1; transform: none; }
-  .shimmer { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffff14 50%, transparent 70%) 0 0 / 200% 100%; animation: shim 1.2s linear infinite; }
-  @keyframes shim { to { background-position: -200% 0; } }
+  .sk-frame { position: absolute; inset: 0; z-index: 1; background: var(--panel); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 6% 5%; padding: 4% 5%; }
+  .f-nav { grid-column: 1 / -1; height: 9%; min-height: 18px; border-radius: 999px; }
+  .f-copy { display: flex; flex-direction: column; justify-content: center; gap: .7rem; }
+  .f-tag { width: 40%; height: .9rem; border-radius: 999px; }
+  .f-h1 { width: 70%; height: 2.4rem; } .f-h2 { width: 85%; height: 2.4rem; margin-bottom: .4rem; }
+  .f-l { width: 90%; height: .7rem; } .f-l.s { width: 65%; }
+  .f-btns { display: flex; gap: .6rem; margin-top: .5rem; } .f-btn { width: 6.5rem; height: 2.2rem; border-radius: 999px; }
+  .f-art { border-radius: 50%; aspect-ratio: 1; align-self: center; justify-self: center; width: min(100%, 78%); }
   .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #ffffff1a; }
   .bar span { display: block; height: 100%; background: var(--green); transition: width .45s cubic-bezier(.2,.7,.2,1); }
   .nav-b { position: absolute; color: #fff; top: 50%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; border-radius: 50%; background: #000a; backdrop-filter: blur(6px); border: 1px solid #ffffff2a; font-size: 1.4rem; line-height: 1; opacity: .85; transition: .2s; }
@@ -626,6 +646,7 @@
 
   .gallery { columns: 3 280px; column-gap: .9rem; margin-top: 2rem; }
   .g-item { position: relative; display: block; width: 100%; margin-bottom: .9rem; border-radius: 1rem; overflow: hidden; border: 1px solid var(--line); padding: 0; break-inside: avoid; }
+  .g-item.sk:not(.loaded) { aspect-ratio: 16/10; }
   .g-item img { width: 100%; display: block; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
   .g-item:hover img { transform: scale(1.05); }
   .g-item:hover { border-color: #3dff8a66; }
@@ -690,6 +711,7 @@
     .socials { flex-wrap: wrap; gap: .9rem 1.2rem; }
     .modal { padding: 1.4rem 1.1rem; border-radius: 1.1rem; max-height: 92vh; }
     .modal.pmod { padding: 0; }
+    .f-copy { gap: .4rem; } .f-h1, .f-h2 { height: 1.1rem; } .f-l.s, .f-tag { display: none; } .f-btn { width: 3.6rem; height: 1.3rem; } .f-btns { margin-top: .2rem; }
     .pm-head { padding: .9rem .8rem .8rem 1.1rem; }
     .pm-head h3 { font-size: 1.6rem; }
     .pm-count, .pm-tools .x:not(.close) { display: none; }

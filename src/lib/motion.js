@@ -68,3 +68,16 @@ export function tilt(node, max = 5) {
   node.addEventListener('pointerleave', leave);
   return { destroy() { node.removeEventListener('pointermove', move); node.removeEventListener('pointerleave', leave); } };
 }
+
+// Skeleton loading: put on an <img>. Its parent gets `.loaded` once the image is
+// ready (or fails, so a fallback underneath can show). Pair with class="sk" on the parent.
+export function skel(node) {
+  const box = node.parentElement;
+  const done = () => box?.classList.add('loaded');
+  const reset = () => box?.classList.remove('loaded');
+  reset();
+  if (node.complete && node.naturalWidth) done();
+  node.addEventListener('load', done);
+  node.addEventListener('error', done);
+  return { destroy() { node.removeEventListener('load', done); node.removeEventListener('error', done); } };
+}

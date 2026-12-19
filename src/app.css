@@ -1,13 +1,13 @@
 :root {
   --bg: #050505; --panel: #0b0b0b; --panel-2: #111; --glass: #0a0a0acc; --line: #ffffff14; --text: #f2f2f2; --muted: #8a8a8a;
   --soft: #bdbdbd; --dim: #9a9a9a; --hover: #ffffff12; --overlay: #000c; --modal: #0b0b0bf2; --shadow: #000;
-  --green: #3dff8a; --green-ink: #3dff8a; --glow: #3dff8a40; --glyph: 61,255,138; --glyph-hi: 255,255,255;
+  --green: #3dff8a; --green-ink: #3dff8a; --glow: #3dff8a40; --glyph: 61,255,138; --glyph-hi: 255,255,255; --sk: #141414; --sk-hi: #ffffff14;
   color-scheme: dark;
 }
 :root[data-theme='light'] {
   --bg: #f3f3f0; --panel: #ffffff; --panel-2: #ececea; --glass: #ffffffcc; --line: #0000001a; --text: #0b0b0b; --muted: #6a6a6a;
   --soft: #3c3c3c; --dim: #8a8a8a; --hover: #0000000d; --overlay: #f3f3f0cc; --modal: #fffffff5; --shadow: #0003;
-  --green: #18c964; --green-ink: #0f8f45; --glow: #18c96433; --glyph: 20,20,20; --glyph-hi: 24,201,100;
+  --green: #18c964; --green-ink: #0f8f45; --glow: #18c96433; --glyph: 20,20,20; --glyph-hi: 24,201,100; --sk: #e6e6e1; --sk-hi: #ffffffb3;
   color-scheme: light;
 }
 body, nav, .glass, .proj, .tool, .stat, .card, .modal { transition: background-color .4s, color .4s, border-color .4s; }
@@ -33,3 +33,16 @@ button { font: inherit; background: none; border: 0; cursor: pointer; color: inh
 @media (hover: hover) and (pointer: fine) { body, a, button { cursor: none; } input, textarea { cursor: text; } }
 @media (prefers-reduced-motion: reduce) { body, a, button { cursor: auto; } }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } html { scroll-behavior: auto; } }
+
+/* skeleton loading */
+.sk { position: relative; }
+.sk::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(100deg, transparent 25%, var(--sk-hi) 50%, transparent 75%) 0 0 / 220% 100%, var(--sk);
+  animation: skShim 1.4s ease-in-out infinite; transition: opacity .5s ease; }
+.sk.loaded::before { opacity: 0; animation: none; }
+.sk:not(.loaded) > img { opacity: 0; }
+.sk.loaded > img { animation: skIn .6s cubic-bezier(.2,.7,.2,1) both; }
+.sk-bar { display: block; border-radius: .4rem; background: linear-gradient(100deg, transparent 25%, var(--sk-hi) 50%, transparent 75%) 0 0 / 220% 100%, var(--sk); animation: skShim 1.4s ease-in-out infinite; }
+@keyframes skShim { from { background-position: 120% 0, 0 0; } to { background-position: -120% 0, 0 0; } }
+@keyframes skIn { from { opacity: 0; filter: blur(8px); } }
+@media (prefers-reduced-motion: reduce) { .sk::before, .sk-bar { animation: none; } .sk.loaded > img { animation: none; } }
