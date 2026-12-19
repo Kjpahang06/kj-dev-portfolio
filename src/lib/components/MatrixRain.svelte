@@ -3,45 +3,56 @@
   let canvas;
   onMount(() => {
     const ctx = canvas.getContext('2d');
-    const chars = '01アイウエオカキクケコ<>/{}[]=+*#$%KJP';
-    const size = 14;
-    let cols, drops, raf, w, h;
+    const chars = '01<>/{}[]=+*#$%&@?;:ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const size = 16;
+    let cols, rows, grid, raf, w, h;
+    const pick = () => chars[(Math.random() * chars.length) | 0];
     const resize = () => {
-      w = canvas.width = canvas.offsetWidth * devicePixelRatio;
-      h = canvas.height = canvas.offsetHeight * devicePixelRatio;
-      ctx.scale(devicePixelRatio, devicePixelRatio);
-      cols = Math.ceil(canvas.offsetWidth / size);
-      drops = Array.from({ length: cols }, () => Math.random() * -60);
+      w = canvas.offsetWidth; h = canvas.offsetHeight;
+      canvas.width = w * devicePixelRatio; canvas.height = h * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      cols = Math.ceil(w / size); rows = Math.ceil(h / size);
+      grid = Array.from({ length: cols * rows }, () => ({ c: pick(), a: Math.random() < 0.45 ? Math.random() * 0.5 : 0, hi: 0 }));
     };
     resize();
     addEventListener('resize', resize);
+    let mx = -999, my = -999;
+    const onMove = (e) => { const r = canvas.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
+    addEventListener('pointermove', onMove);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let last = 0;
     const draw = (t) => {
       raf = requestAnimationFrame(draw);
-      if (t - last < 55) return;
+      if (t - last < 70) return;
       last = t;
-      ctx.fillStyle = 'rgba(5,5,5,0.14)';
-      ctx.fillRect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
-      ctx.font = `${size - 2}px JetBrains Mono, monospace`;
-      for (let i = 0; i < cols; i++) {
-        if (Math.random() > 0.55) continue;
-        const ch = chars[(Math.random() * chars.length) | 0];
-        const y = drops[i] * size;
-        ctx.fillStyle = Math.random() > 0.96 ? '#ffffff' : 'rgba(61,255,138,0.55)';
-        ctx.fillText(ch, i * size, y);
-        if (y > canvas.offsetHeight && Math.random() > 0.975) drops[i] = 0;
-        drops[i]++;
+      const cs = getComputedStyle(document.documentElement);
+      const base = cs.getPropertyValue('--glyph').trim();
+      const hi = cs.getPropertyValue('--glyph-hi').trim();
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = `${size - 4}px JetBrains Mono, monospace`;
+      for (let i = 0; i < grid.length; i++) {
+        const g = grid[i];
+        if (Math.random() < 0.012) { g.c = pick(); g.a = Math.random() < 0.5 ? Math.random() * 0.5 : 0; }
+        if (Math.random() < 0.0008) g.hi = 1;
+        const x = (i % cols) * size, y = ((i / cols) | 0) * size;
+        const d = Math.hypot(x - mx, y - my);
+        const near = d < 110 ? 1 - d / 110 : 0;
+        const a = Math.max(g.a * 0.55, near * 0.9, g.hi);
+        if (a < 0.02) continue;
+        ctx.fillStyle = `rgba(${g.hi || near > 0.4 ? hi : base},${a})`;
+        ctx.fillText(g.c, x, y + size);
+        g.hi *= 0.9; if (g.hi < 0.05) g.hi = 0;
       }
     };
     if (!reduce) raf = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); };
+    else requestAnimationFrame(draw);
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('pointermove', onMove); };
   });
 </script>
 
 <canvas bind:this={canvas}></canvas>
 
 <style>
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .35;
-    mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .5;
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%); }
 </style>

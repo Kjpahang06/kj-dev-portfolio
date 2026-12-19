@@ -34,7 +34,7 @@
 </div>
 
 <style>
-  .pre { position: fixed; inset: 0; z-index: 100; background: #030303; padding: 2rem 2.5rem;
+  .pre { position: fixed; inset: 0; z-index: 100; background: var(--bg); padding: 2rem 2.5rem;
     transition: transform .9s cubic-bezier(.77,0,.18,1), opacity .9s; }
   .pre.out { transform: translateY(-100%); opacity: .6; pointer-events: none; }
   .top { display: flex; justify-content: space-between; font-size: .7rem; letter-spacing: .2em; color: var(--muted); }
@@ -42,11 +42,11 @@
   .skip { color: var(--muted); letter-spacing: .2em; font-size: .7rem; }
   .skip:hover { color: var(--green); }
   .word { position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%); font-size: clamp(2.5rem, 6vw, 5rem);
-    font-style: italic; color: #ffffff30; animation: fade .6s ease both; }
+    font-style: italic; color: var(--line); animation: fade .6s ease both; }
   @keyframes fade { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: blur(0); } }
   .bottom { position: absolute; left: 2.5rem; right: 2.5rem; bottom: 3rem; display: flex; justify-content: space-between; align-items: flex-end; }
   .label { font-size: .65rem; letter-spacing: .25em; color: var(--muted); }
   .count { font-size: clamp(4rem, 12vw, 9rem); line-height: .8; }
-  .bar { position: absolute; left: 2.5rem; right: 2.5rem; bottom: 2rem; height: 1px; background: #ffffff14; }
+  .bar { position: absolute; left: 2.5rem; right: 2.5rem; bottom: 2rem; height: 1px; background: var(--line); }
   .bar i { display: block; height: 100%; background: var(--green); box-shadow: 0 0 12px var(--green); }
 </style>
