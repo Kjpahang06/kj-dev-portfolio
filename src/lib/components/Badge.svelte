@@ -86,7 +86,7 @@
   .hole { width: 44px; height: 8px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); margin-bottom: .7rem; }
   .top { width: 100%; display: flex; justify-content: space-between; font-size: .55rem; letter-spacing: .15em; color: var(--muted); margin-bottom: .6rem; }
   .g { color: var(--green-ink); }
-  .front img { width: 100%; height: 170px; object-fit: cover; object-position: 50% 20%; border-radius: .7rem; filter: grayscale(1) contrast(1.1); pointer-events: none; }
+  .front img { width: 100%; height: 185px; object-fit: cover; object-position: 55% 22%; border-radius: .7rem; filter: grayscale(1) contrast(1.1); pointer-events: none; }
   .nm { font-size: 1.35rem; margin: .7rem 0 .1rem; color: var(--text); text-align: center; line-height: 1.1; }
   .rl { font-size: .6rem; letter-spacing: .2em; text-transform: uppercase; color: var(--green-ink); margin: 0; }
   .bar { display: flex; gap: 2px; height: 22px; margin-top: auto; opacity: .6; }
