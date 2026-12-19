@@ -62,10 +62,36 @@
       return;
     }
     if (current && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-      const i = projects.indexOf(current);
-      openProject(projects[(i + (e.key === 'ArrowRight' ? 1 : projects.length - 1)) % projects.length]);
+      if (current.images.length > 1) step(e.key === 'ArrowRight' ? 1 : -1);
+      else stepProject(e.key === 'ArrowRight' ? 1 : -1);
     }
   }
+
+  // project modal helpers
+  function step(d) { const n = current.images.length; slide = (slide + d + n) % n; }
+  function stepProject(d) {
+    const i = projects.findIndex((q) => q.id === current.id);
+    openProject(projects[(i + d + projects.length) % projects.length]);
+    modalBody?.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  let modalBody = $state(null);
+  let thumbsEl = $state(null);
+  let imgLoaded = $state(false);
+  let swipeX = 0;
+  function swipeStart(e) { swipeX = e.clientX; }
+  function swipeEnd(e) { const dx = e.clientX - swipeX; if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); }
+  // keep the active thumb in view, reset the loader per slide
+  $effect(() => {
+    slide; current;
+    imgLoaded = false;
+    const t = thumbsEl?.children[slide];
+    if (t) thumbsEl.scrollTo({ left: t.offsetLeft - (thumbsEl.clientWidth - t.clientWidth) / 2, behavior: 'smooth' });
+  });
+  // lock page scroll while any modal is open
+  $effect(() => {
+    const open = !!(current || contactOpen || lightbox);
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  });
 
   // contact form -> mailto
   let form = $state({ name: '', email: '', scope: 'Web App', message: '' });
@@ -288,38 +314,75 @@
 
 <!-- PROJECT MODAL -->
 {#if current}
+  {@const n = current.images.length}
+  {@const pi = projects.findIndex((q) => q.id === current.id)}
   <div class="overlay" transition:fade={{ duration: 220 }} role="presentation" onclick={(e) => e.target === e.currentTarget && (current = null)}>
-    <article class="modal glass" transition:fly={{ y: 40, duration: 420, easing: cubicOut }} role="dialog" aria-modal="true" aria-label={current.title}>
-      <button class="x" onclick={() => (current = null)} aria-label="Close">✕</button>
-      <p class="mono small">{current.index} · {current.category} · {current.year}</p>
-      <h3 class="serif">{current.title}</h3>
-      <p class="mono small g">{current.role}</p>
-      {#if current.images.length}
-        <div class="carousel">
-          {#key slide}<img class="main" src={current.images[slide].src} alt={current.images[slide].caption} />{/key}
-          <span class="cap mono">{String(slide + 1).padStart(2, '0')} / {String(current.images.length).padStart(2, '0')} · {current.images[slide].caption}</span>
-          {#if current.images.length > 1}
-            <button class="nav-b l" aria-label="Previous image" onclick={() => (slide = (slide + current.images.length - 1) % current.images.length)}>‹</button>
-            <button class="nav-b r" aria-label="Next image" onclick={() => (slide = (slide + 1) % current.images.length)}>›</button>
-          {/if}
+    <article class="modal pmod glass" transition:fly={{ y: 40, duration: 420, easing: cubicOut }} role="dialog" aria-modal="true" aria-label={current.title}>
+      <div class="pm-head">
+        <div class="pm-title">
+          <p class="mono small"><span class="g">{current.index}</span> · {current.category} · {current.year}</p>
+          {#key current.id}<h3 class="serif" in:fly={{ y: 12, duration: 380, easing: cubicOut }}>{current.title}</h3>{/key}
         </div>
-        <div class="thumbs">
-          {#each current.images as im, k}
-            <button class:on={k === slide} onclick={() => (slide = k)}><img src={im.src} alt={im.caption} loading="lazy" /></button>
-          {/each}
+        <div class="pm-tools">
+          <button class="x" onclick={() => stepProject(-1)} aria-label="Previous project">←</button>
+          <span class="mono small pm-count">{String(pi + 1).padStart(2, '0')}/{String(projects.length).padStart(2, '0')}</span>
+          <button class="x" onclick={() => stepProject(1)} aria-label="Next project">→</button>
+          <button class="x close" onclick={() => (current = null)} aria-label="Close">✕</button>
         </div>
-      {:else}
-        <div class="m-thumb" style="background:{current.accent}"><span class="serif">{current.title}</span></div>
-      {/if}
-      <div class="m-cols">
-        <div><p class="eyebrow">The challenge</p><p>{current.challenge}</p></div>
-        <div><p class="eyebrow">The solution</p><p>{current.solution}</p></div>
       </div>
-      <div class="tags">{#each current.stack as s}<span>{s}</span>{/each}</div>
-      <div class="ctas">
+
+      <div class="pm-body" bind:this={modalBody}>
+        {#if n}
+          <div class="carousel" role="group" aria-roledescription="carousel" aria-label="{current.title} screenshots"
+            onpointerdown={swipeStart} onpointerup={swipeEnd}>
+            {#key current.images[slide].src}
+              <img class="bg" src={current.images[slide].src} alt="" aria-hidden="true" />
+              <img class="main" class:ready={imgLoaded} src={current.images[slide].src} alt={current.images[slide].caption}
+                onload={() => (imgLoaded = true)} draggable="false" />
+            {/key}
+            {#if !imgLoaded}<span class="shimmer" aria-hidden="true"></span>{/if}
+            {#if n > 1}
+              <button class="nav-b l" aria-label="Previous image" onclick={() => step(-1)}>‹</button>
+              <button class="nav-b r" aria-label="Next image" onclick={() => step(1)}>›</button>
+              <div class="bar" aria-hidden="true"><span style="width:{((slide + 1) / n) * 100}%"></span></div>
+            {/if}
+          </div>
+          <div class="cap-row">
+            <span class="mono small"><b class="g">{String(slide + 1).padStart(2, '0')}</b> / {String(n).padStart(2, '0')}</span>
+            {#key slide}<span class="cap-t" in:fade={{ duration: 250 }}>{current.images[slide].caption}</span>{/key}
+            <a class="mono small open" href={current.images[slide].src} target="_blank" rel="noreferrer">Full size ↗</a>
+          </div>
+          {#if n > 1}
+            <div class="thumbs" bind:this={thumbsEl}>
+              {#each current.images as im, k}
+                <button class:on={k === slide} onclick={() => (slide = k)} aria-label="Show {im.caption}"><img src={im.src} alt="" loading="lazy" /></button>
+              {/each}
+            </div>
+          {/if}
+        {:else}
+          <div class="m-thumb" style="background:{current.accent}"><span class="serif">{current.title}</span></div>
+        {/if}
+
+        <p class="pm-lead">{current.summary}</p>
+
+        <dl class="facts">
+          <div><dt>Role</dt><dd>{current.role}</dd></div>
+          <div><dt>Type</dt><dd>{current.category}</dd></div>
+          <div><dt>Year</dt><dd>{current.year}</dd></div>
+        </dl>
+
+        <div class="m-cols">
+          <div class="m-card"><p class="eyebrow">01 · The challenge</p><p>{current.challenge}</p></div>
+          <div class="m-card"><p class="eyebrow">02 · The solution</p><p>{current.solution}</p></div>
+        </div>
+        <p class="eyebrow">Built with</p>
+        <div class="tags pm-tags">{#each current.stack as s}<span><Icon name={s} size={13} /> {s}</span>{/each}</div>
+      </div>
+
+      <div class="pm-foot">
         <a class="btn solid" href={current.url} target="_blank" rel="noreferrer">Visit live site ↗</a>
         {#if current.play}<a class="btn" href={current.play} target="_blank" rel="noreferrer">Play now ▶</a>{/if}
-        <button class="btn" onclick={() => onKey({ key: 'ArrowRight' })}>Next project →</button>
+        <button class="btn next" onclick={() => stepProject(1)}>Next: {projects[(pi + 1) % projects.length].title} →</button>
       </div>
     </article>
   </div>
@@ -487,16 +550,49 @@
   .plogo { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); width: 46%; z-index: 2; filter: drop-shadow(0 6px 20px #000); }
   .live { z-index: 2; }
 
-  .carousel { position: relative; margin: 1.2rem 0 .6rem; border-radius: 1rem; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 16/10; background: #000; }
-  .carousel .main { width: 100%; height: 100%; object-fit: cover; display: block; animation: fadeIn .4s; }
-  .cap { position: absolute; color: #fff; left: .8rem; bottom: .8rem; font-size: .65rem; padding: .3rem .6rem; border-radius: 999px; background: #000b; border: 1px solid var(--line); }
-  .nav-b { position: absolute; color: #fff; top: 50%; transform: translateY(-50%); width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #000b; border: 1px solid var(--line); font-size: 1.4rem; line-height: 1; }
-  .nav-b:hover { border-color: var(--green); color: var(--green); }
+  /* project modal */
+  .modal.pmod { width: min(980px, 100%); padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .pm-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.4rem 1rem 1.8rem; border-bottom: 1px solid var(--line); }
+  .pm-head h3 { font-size: 2.2rem; margin: .15rem 0 0; line-height: 1.05; }
+  .pm-tools { display: flex; align-items: center; gap: .4rem; flex-shrink: 0; }
+  .pm-tools .x { position: static; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; }
+  .pm-tools .close { margin-left: .4rem; }
+  .pm-count { color: var(--muted); min-width: 2.6rem; text-align: center; }
+  .pm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.3rem 1.8rem 1.6rem; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .pm-body::-webkit-scrollbar { width: 8px; }
+  .pm-body::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
+  .pm-foot { display: flex; flex-wrap: wrap; gap: .6rem; padding: 1rem 1.8rem; border-top: 1px solid var(--line); background: var(--modal); }
+  .pm-foot .next { margin-left: auto; }
+
+  .carousel { position: relative; border-radius: 1rem; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 16/9; max-height: 52vh; width: 100%; background: #050505; touch-action: pan-y; user-select: none; }
+  .carousel .bg { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(28px) brightness(.55) saturate(1.2); }
+  .carousel .main { position: relative; width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0; transform: scale(.985); transition: opacity .45s, transform .6s cubic-bezier(.2,.7,.2,1); }
+  .carousel .main.ready { opacity: 1; transform: none; }
+  .shimmer { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffff14 50%, transparent 70%) 0 0 / 200% 100%; animation: shim 1.2s linear infinite; }
+  @keyframes shim { to { background-position: -200% 0; } }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #ffffff1a; }
+  .bar span { display: block; height: 100%; background: var(--green); transition: width .45s cubic-bezier(.2,.7,.2,1); }
+  .nav-b { position: absolute; color: #fff; top: 50%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; border-radius: 50%; background: #000a; backdrop-filter: blur(6px); border: 1px solid #ffffff2a; font-size: 1.4rem; line-height: 1; opacity: .85; transition: .2s; }
+  .nav-b:hover { border-color: var(--green); color: var(--green); opacity: 1; }
   .nav-b.l { left: .8rem; } .nav-b.r { right: .8rem; }
-  .thumbs { display: flex; gap: .5rem; overflow-x: auto; margin-bottom: 1.2rem; padding-bottom: .2rem; }
-  .thumbs button { flex: 0 0 110px; height: 66px; border-radius: .6rem; overflow: hidden; border: 1px solid var(--line); opacity: .5; transition: .2s; padding: 0; }
-  .thumbs button.on, .thumbs button:hover { opacity: 1; border-color: var(--green); }
+  .cap-row { display: flex; align-items: center; gap: .9rem; padding: .75rem .2rem; }
+  .cap-t { flex: 1; font-size: .88rem; color: var(--soft); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cap-row .open { color: var(--muted); white-space: nowrap; }
+  .cap-row .open:hover { color: var(--green); }
+  .thumbs { position: relative; display: flex; gap: .55rem; overflow-x: auto; scrollbar-width: none; padding: .25rem .1rem .35rem; margin-bottom: 1.3rem; scroll-snap-type: x mandatory;
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .thumbs::-webkit-scrollbar { display: none; }
+  .thumbs button { flex: 0 0 118px; aspect-ratio: 16/10; border-radius: .6rem; overflow: hidden; border: 1px solid var(--line); opacity: .45; transition: opacity .2s, transform .2s, border-color .2s; padding: 0; scroll-snap-align: center; background: var(--panel-2); }
+  .thumbs button:hover { opacity: .85; transform: translateY(-2px); }
+  .thumbs button.on { opacity: 1; border-color: var(--green); box-shadow: 0 0 0 1px var(--green), 0 6px 18px var(--glow); }
   .thumbs img { width: 100%; height: 100%; object-fit: cover; }
+  .pm-lead { font-size: 1.08rem; line-height: 1.6; color: var(--text); margin: 0 0 1.2rem; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: .9rem; overflow: hidden; margin: 0 0 1.2rem; }
+  .facts div { background: var(--modal); padding: .8rem 1rem; }
+  .facts dt { font-family: 'JetBrains Mono', monospace; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .facts dd { margin: .3rem 0 0; font-size: .9rem; }
+  .m-card { border: 1px solid var(--line); border-radius: .9rem; padding: 1.1rem 1.2rem; background: var(--panel-2); }
+  .pm-tags span { display: inline-flex; align-items: center; gap: .35rem; }
 
   .icons { overflow: hidden; margin: 2.2rem 0 1.4rem; padding: 1.4rem 0; border-block: 1px solid var(--line);
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
@@ -593,9 +689,20 @@
     .ctas .btn { padding: .7rem 1.05rem; font-size: .82rem; }
     .socials { flex-wrap: wrap; gap: .9rem 1.2rem; }
     .modal { padding: 1.4rem 1.1rem; border-radius: 1.1rem; max-height: 92vh; }
+    .modal.pmod { padding: 0; }
+    .pm-head { padding: .9rem .8rem .8rem 1.1rem; }
+    .pm-head h3 { font-size: 1.6rem; }
+    .pm-count, .pm-tools .x:not(.close) { display: none; }
+    .pm-body { padding: 1rem 1.1rem 1.3rem; }
+    .pm-foot { padding: .8rem 1.1rem calc(.8rem + env(safe-area-inset-bottom)); }
+    .pm-foot .btn { flex: 1; justify-content: center; text-align: center; }
+    .pm-foot .next { display: none; }
+    .facts { grid-template-columns: 1fr 1fr; } .facts div:first-child { grid-column: 1 / -1; }
+    .nav-b { width: 2.2rem; height: 2.2rem; }
+    .cap-row .open { display: none; }
     .modal h3 { font-size: 2rem; }
     .overlay { padding: .6rem; align-items: end; }
-    .thumbs button { flex-basis: 84px; height: 52px; }
+    .thumbs button { flex-basis: 88px; }
     footer { flex-direction: column; align-items: flex-start; gap: .5rem; }
     .marquee .track { font-size: 1.25rem; }
   }
