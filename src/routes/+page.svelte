@@ -3,7 +3,14 @@
   import Preloader from '$lib/components/Preloader.svelte';
   import Nav from '$lib/components/Nav.svelte';
   import MatrixRain from '$lib/components/MatrixRain.svelte';
-  import { profile, projects, stack, highlights } from '$lib/data.js';
+  import { profile, projects, stack, highlights, expertise, techIcons } from '$lib/data.js';
+
+  let slide = $state(0);
+  let openExp = $state(0);
+  let lightbox = $state(null);
+  const shots = projects.flatMap((p) => p.images.map((im) => ({ ...im, project: p })));
+  function openProject(p) { current = p; slide = 0; }
+  function hideBroken(e) { e.currentTarget.style.display = 'none'; }
 
   let loaded = $state(false);
   let current = $state(null); // open project
@@ -47,10 +54,15 @@
 
   // keyboard
   function onKey(e) {
-    if (e.key === 'Escape') { current = null; contactOpen = false; }
+    if (e.key === 'Escape') { current = null; contactOpen = false; lightbox = null; }
+    if (lightbox && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      const i = shots.indexOf(lightbox);
+      lightbox = shots[(i + (e.key === 'ArrowRight' ? 1 : shots.length - 1)) % shots.length];
+      return;
+    }
     if (current && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
       const i = projects.indexOf(current);
-      current = projects[(i + (e.key === 'ArrowRight' ? 1 : projects.length - 1)) % projects.length];
+      openProject(projects[(i + (e.key === 'ArrowRight' ? 1 : projects.length - 1)) % projects.length]);
     }
   }
 
@@ -79,7 +91,7 @@
   <div class="wrap hero-grid" class:show={loaded}>
     <div class="hero-text">
       <p class="eyebrow">Portfolio '26 <b>·</b> {profile.handle}</p>
-      <h1 class="serif"><em>{profile.first}</em><br />{profile.last}<span class="dot">.</span></h1>
+      <h1 class="serif"><em>{profile.name}</em><span class="dot">.</span></h1>
       <p class="role">A <span class="typed mono">{role}<i>_</i></span> based in the {profile.location}.</p>
       <p class="tagline">{profile.tagline}</p>
       <div class="ctas">
@@ -133,9 +145,11 @@
 
   <div class="bento">
     {#each shown as p, i (p.id)}
-      <button class="proj" class:wide={i === 0 && filter === 'All'} onclick={() => (current = p)} use:reveal>
+      <button class="proj" class:wide={i === 0 && filter === 'All'} onclick={() => openProject(p)} use:reveal>
         <div class="thumb" style="background:{p.accent}">
           <span class="big serif">{p.title}</span>
+          {#if p.images.length}<img class="shot" src={p.images[0].src} alt="{p.title} screenshot" loading="lazy" onerror={hideBroken} />{/if}
+          {#if p.logo}<img class="plogo" src={p.logo} alt="" loading="lazy" onerror={hideBroken} />{/if}
           <span class="live mono"><i></i> Live</span>
         </div>
         <div class="meta">
@@ -155,6 +169,13 @@
     <p class="eyebrow"><b>02</b> / Tech stack & ecosystem</p>
     <h2 class="serif">Tools & <em>technologies</em> I build with</h2>
   </div>
+  <div class="icons" aria-label="Technologies">
+    <div class="itrack">
+      {#each [...techIcons, ...techIcons] as [name, slug]}
+        <span class="ic" title={name}><img src="https://cdn.simpleicons.org/{slug}/ffffff" alt={name} loading="lazy" onerror={hideBroken} /><i class="mono">{name}</i></span>
+      {/each}
+    </div>
+  </div>
   <div class="chips" use:reveal>
     {#each Object.keys(stack) as k}
       <button class="chip" class:on={stackTab === k} onclick={() => (stackTab = k)}>{k}</button>
@@ -173,9 +194,38 @@
   </div>
 </section>
 
+<!-- EXPERTISE -->
+<section id="expertise" class="wrap section">
+  <div class="head" use:reveal>
+    <div>
+      <p class="eyebrow"><b>03</b> / Expertise</p>
+      <h2 class="serif">How I bring ideas <em>to life</em></h2>
+    </div>
+    <button class="btn" onclick={() => (contactOpen = true)}>Discuss a project ↗</button>
+  </div>
+  <div class="exp">
+    {#each expertise as x, i}
+      <div class="row" class:open={openExp === i} use:reveal>
+        <button class="row-h" onclick={() => (openExp = openExp === i ? -1 : i)} aria-expanded={openExp === i}>
+          <span class="mono small">{String(i + 1).padStart(2, '0')}</span>
+          <span class="serif rt">{x.title} <em>{x.em}</em></span>
+          <span class="mono small meta-r">{x.meta}</span>
+          <span class="pm">{openExp === i ? '−' : '+'}</span>
+        </button>
+        {#if openExp === i}
+          <div class="row-b">
+            <p>{x.body}</p>
+            <ul>{#each x.points as pt}<li>{pt}</li>{/each}</ul>
+          </div>
+        {/if}
+      </div>
+    {/each}
+  </div>
+</section>
+
 <!-- HIGHLIGHTS -->
 <section id="highlights" class="wrap section">
-  <p class="eyebrow" use:reveal><b>03</b> / Highlights</p>
+  <p class="eyebrow" use:reveal><b>04</b> / Highlights</p>
   <div class="stats">
     {#each highlights as h}
       <div class="stat" use:reveal>
@@ -188,10 +238,27 @@
   </div>
 </section>
 
+<!-- GALLERY -->
+<section id="gallery" class="wrap section">
+  <div use:reveal>
+    <p class="eyebrow"><b>05</b> / Gallery</p>
+    <h2 class="serif">Inside the <em>worlds</em> I built</h2>
+    <p class="sub">Screenshots from my projects. Click one to view it larger.</p>
+  </div>
+  <div class="gallery">
+    {#each shots as s}
+      <button class="g-item" onclick={() => (lightbox = s)} use:reveal>
+        <img src={s.src} alt={s.caption} loading="lazy" onerror={hideBroken} />
+        <span class="mono g-cap">{s.project.title} · {s.caption}</span>
+      </button>
+    {/each}
+  </div>
+</section>
+
 <!-- ABOUT -->
 <section id="about" class="wrap section about">
   <div use:reveal>
-    <p class="eyebrow"><b>04</b> / About</p>
+    <p class="eyebrow"><b>06</b> / About</p>
     <h2 class="serif">Crafting experiences<br />with <em>clarity & motion</em></h2>
     <p class="sub">
       I'm {profile.name}, a developer from the {profile.location} who loves turning ideas into things people can click,
@@ -233,7 +300,23 @@
       <p class="mono small">{current.index} · {current.category} · {current.year}</p>
       <h3 class="serif">{current.title}</h3>
       <p class="mono small g">{current.role}</p>
-      <div class="m-thumb" style="background:{current.accent}"><span class="serif">{current.title}</span></div>
+      {#if current.images.length}
+        <div class="carousel">
+          {#key slide}<img class="main" src={current.images[slide].src} alt={current.images[slide].caption} />{/key}
+          <span class="cap mono">{String(slide + 1).padStart(2, '0')} / {String(current.images.length).padStart(2, '0')} · {current.images[slide].caption}</span>
+          {#if current.images.length > 1}
+            <button class="nav-b l" aria-label="Previous image" onclick={() => (slide = (slide + current.images.length - 1) % current.images.length)}>‹</button>
+            <button class="nav-b r" aria-label="Next image" onclick={() => (slide = (slide + 1) % current.images.length)}>›</button>
+          {/if}
+        </div>
+        <div class="thumbs">
+          {#each current.images as im, k}
+            <button class:on={k === slide} onclick={() => (slide = k)}><img src={im.src} alt={im.caption} loading="lazy" /></button>
+          {/each}
+        </div>
+      {:else}
+        <div class="m-thumb" style="background:{current.accent}"><span class="serif">{current.title}</span></div>
+      {/if}
       <div class="m-cols">
         <div><p class="eyebrow">The challenge</p><p>{current.challenge}</p></div>
         <div><p class="eyebrow">The solution</p><p>{current.solution}</p></div>
@@ -241,11 +324,24 @@
       <div class="tags">{#each current.stack as s}<span>{s}</span>{/each}</div>
       <div class="ctas">
         <a class="btn solid" href={current.url} target="_blank" rel="noreferrer">Visit live site ↗</a>
+        {#if current.play}<a class="btn" href={current.play} target="_blank" rel="noreferrer">Play now ▶</a>{/if}
         <button class="btn" onclick={() => onKey({ key: 'ArrowRight' })}>Next project →</button>
       </div>
     </article>
   </div>
 {/if}
+
+{#if lightbox}
+  <div class="overlay" role="presentation" onclick={(e) => e.target === e.currentTarget && (lightbox = null)}>
+    <figure class="lb">
+      <button class="x" onclick={() => (lightbox = null)} aria-label="Close">✕</button>
+      <img src={lightbox.src} alt={lightbox.caption} />
+      <figcaption class="mono">{lightbox.project.title} · {lightbox.caption} <span>← → to browse</span></figcaption>
+    </figure>
+  </div>
+{/if}
+
+<div class="kbd-chip glass mono"><kbd>←</kbd><kbd>→</kbd> browse · <kbd>Esc</kbd> close</div>
 
 <!-- CONTACT MODAL -->
 {#if contactOpen}
@@ -284,7 +380,7 @@
   .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: center; padding-top: 5rem;
     opacity: 0; transform: translateY(30px); transition: 1.1s cubic-bezier(.2,.7,.2,1) .2s; }
   .hero-grid.show { opacity: 1; transform: none; }
-  h1 { font-size: clamp(3.2rem, 8vw, 6.8rem); line-height: .92; margin: 1rem 0; letter-spacing: -.02em; }
+  h1 { font-size: clamp(2.8rem, 6.4vw, 5.6rem); line-height: .92; margin: 1rem 0; letter-spacing: -.02em; }
   h1 em { color: var(--text); }
   .dot { color: var(--green); }
   .role { font-size: 1.15rem; color: var(--muted); }
@@ -368,6 +464,61 @@
   .id p.small { font-size: .65rem; margin-top: .3rem; }
 
   footer { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 2rem 0 3rem; border-top: 1px solid var(--line); }
+
+  h1 { white-space: nowrap; }
+  .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2,.7,.2,1), filter .5s; filter: saturate(.85); }
+  .proj:hover .shot { transform: scale(1.05); filter: saturate(1.05); }
+  .thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 55%, #050505cc); pointer-events: none; }
+  .plogo { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); width: 46%; z-index: 2; filter: drop-shadow(0 6px 20px #000); }
+  .live { z-index: 2; }
+
+  .carousel { position: relative; margin: 1.2rem 0 .6rem; border-radius: 1rem; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 16/10; background: #000; }
+  .carousel .main { width: 100%; height: 100%; object-fit: cover; display: block; animation: fadeIn .4s; }
+  .cap { position: absolute; left: .8rem; bottom: .8rem; font-size: .65rem; padding: .3rem .6rem; border-radius: 999px; background: #000b; border: 1px solid var(--line); }
+  .nav-b { position: absolute; top: 50%; transform: translateY(-50%); width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #000b; border: 1px solid var(--line); font-size: 1.4rem; line-height: 1; }
+  .nav-b:hover { border-color: var(--green); color: var(--green); }
+  .nav-b.l { left: .8rem; } .nav-b.r { right: .8rem; }
+  .thumbs { display: flex; gap: .5rem; overflow-x: auto; margin-bottom: 1.2rem; padding-bottom: .2rem; }
+  .thumbs button { flex: 0 0 110px; height: 66px; border-radius: .6rem; overflow: hidden; border: 1px solid var(--line); opacity: .5; transition: .2s; padding: 0; }
+  .thumbs button.on, .thumbs button:hover { opacity: 1; border-color: var(--green); }
+  .thumbs img { width: 100%; height: 100%; object-fit: cover; }
+
+  .icons { overflow: hidden; margin: 2rem 0 1rem; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .itrack { display: inline-flex; gap: 2.4rem; animation: marq 35s linear infinite; padding: .5rem 0; }
+  .ic { display: flex; align-items: center; gap: .6rem; opacity: .55; transition: .25s; white-space: nowrap; }
+  .ic:hover { opacity: 1; }
+  .ic img { width: 26px; height: 26px; }
+  .ic i { font-style: normal; font-size: .72rem; color: var(--muted); }
+
+  .exp { border-top: 1px solid var(--line); }
+  .row { border-bottom: 1px solid var(--line); }
+  .row-h { width: 100%; display: grid; grid-template-columns: 3rem 1fr auto 2rem; align-items: center; gap: 1rem; padding: 1.6rem .4rem; text-align: left; }
+  .rt { font-size: clamp(1.6rem, 3.4vw, 2.6rem); color: #9a9a9a; transition: color .3s; }
+  .row.open .rt, .row-h:hover .rt { color: #fff; }
+  .row.open { background: linear-gradient(90deg, #3dff8a0d, transparent 60%); }
+  .meta-r { text-align: right; }
+  .pm { font-size: 1.4rem; color: var(--green); text-align: center; }
+  .row-b { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; padding: 0 .4rem 1.8rem 4rem; animation: pop .4s both; }
+  .row-b p { color: #bdbdbd; line-height: 1.65; margin: 0; }
+  .row-b ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
+  .row-b li { font-size: .88rem; color: #cfcfcf; padding-left: 1.1rem; position: relative; }
+  .row-b li::before { content: ''; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  .gallery { columns: 3 280px; column-gap: .9rem; margin-top: 2rem; }
+  .g-item { position: relative; display: block; width: 100%; margin-bottom: .9rem; border-radius: 1rem; overflow: hidden; border: 1px solid var(--line); padding: 0; break-inside: avoid; }
+  .g-item img { width: 100%; display: block; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+  .g-item:hover img { transform: scale(1.05); }
+  .g-item:hover { border-color: #3dff8a66; }
+  .g-cap { position: absolute; left: .7rem; bottom: .7rem; font-size: .62rem; padding: .3rem .6rem; border-radius: 999px; background: #000c; border: 1px solid var(--line); opacity: 0; transition: .3s; }
+  .g-item:hover .g-cap { opacity: 1; }
+
+  .lb { position: relative; margin: 0; max-width: min(1100px, 94vw); animation: up .4s; }
+  .lb img { width: 100%; max-height: 80vh; object-fit: contain; border-radius: 1rem; border: 1px solid var(--line); display: block; }
+  .lb figcaption { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-top: .7rem; }
+  .lb .x { top: -2.8rem; right: 0; }
+
+  .kbd-chip { position: fixed; left: 1rem; bottom: 1rem; z-index: 40; font-size: .62rem; color: var(--muted); padding: .4rem .7rem; border-radius: 999px; display: flex; align-items: center; gap: .3rem; }
+  @media (max-width: 860px) { .kbd-chip { display: none; } h1 { white-space: normal; } .row-b { grid-template-columns: 1fr; padding-left: .4rem; } .meta-r { display: none; } .row-h { grid-template-columns: 2.2rem 1fr 2rem; } }
 
   /* modals */
   .overlay { position: fixed; inset: 0; z-index: 80; background: #000c; backdrop-filter: blur(6px); display: grid; place-items: center; padding: 1rem; animation: fadeIn .3s; }

@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   let { onContact } = $props();
-  const links = [['home', 'Home'], ['work', 'Work'], ['stack', 'Tech Stack'], ['highlights', 'Highlights'], ['about', 'About']];
+  const links = [['home', 'Home'], ['work', 'Work'], ['stack', 'Tech Stack'], ['expertise', 'Expertise'], ['highlights', 'Highlights'], ['gallery', 'Gallery'], ['about', 'About']];
   let active = $state('home');
   let open = $state(false);
   onMount(() => {
@@ -29,17 +29,17 @@
   .logo { width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border-radius: 50%; background: #0d0d0d; border: 1px solid var(--line);
     font-style: italic; font-size: 1.2rem; color: var(--green); }
   ul { display: flex; list-style: none; gap: .1rem; margin: 0; padding: 0; }
-  ul a { display: block; padding: .45rem .8rem; border-radius: 999px; font-size: .8rem; color: var(--muted); transition: .25s; }
+  ul a { display: block; white-space: nowrap; padding: .45rem .75rem; border-radius: 999px; font-size: .8rem; color: var(--muted); transition: .25s; }
   ul a:hover { color: #fff; }
   ul a.active { color: #fff; background: #ffffff12; }
   .status { display: flex; align-items: center; gap: .4rem; font-size: .62rem; letter-spacing: .15em; padding: .45rem .7rem; border-radius: 999px;
     border: 1px solid var(--line); color: var(--muted); }
   .status i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
   @keyframes pulse { 50% { opacity: .3; } }
-  .hi { padding: .45rem .9rem; border-radius: 999px; font-size: .8rem; background: #fff; color: #000; font-weight: 500; }
+  .hi { white-space: nowrap; padding: .45rem .9rem; border-radius: 999px; font-size: .8rem; background: #fff; color: #000; font-weight: 500; }
   .hi:hover { background: var(--green); }
   .burger { display: none; color: #fff; padding: .4rem .7rem; }
-  @media (max-width: 820px) {
+  @media (max-width: 1040px) {
     .status { display: none; }
     .burger { display: block; }
     ul { display: none; position: absolute; top: 120%; left: 0; right: 0; flex-direction: column; padding: .5rem; border-radius: 1.2rem;

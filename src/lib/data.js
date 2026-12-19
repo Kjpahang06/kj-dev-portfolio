@@ -36,6 +36,15 @@ export const projects = [
       'Seven places to unlock, each with its own song, plus 42 decorations, character customization, in-game chat, sealed letters, a private diary and seven color themes. It has its own SvelteKit landing page.',
     stack: ['SvelteKit', '3D', 'Game Design', 'Vercel'],
     url: 'https://our-universe-world.vercel.app/',
+    play: 'https://our-universe-3d.vercel.app',
+    images: [
+      { src: 'https://our-universe-world.vercel.app/og.jpg', caption: 'Our Universe' },
+      { src: 'https://our-universe-world.vercel.app/_app/immutable/assets/01-home.otpRXoLf.jpg', caption: 'Your first room' },
+      { src: 'https://our-universe-world.vercel.app/_app/immutable/assets/07-customise-characters.DeV3oja9.jpg', caption: 'Picking out a look' },
+      { src: 'https://our-universe-world.vercel.app/_app/immutable/assets/06-decorate.CECGzXCN.jpg', caption: 'Shopping for furniture' },
+      { src: 'https://our-universe-world.vercel.app/_app/immutable/assets/03-beach.BIFTAq9h.jpg', caption: 'Sunset Beach' },
+      { src: 'https://our-universe-world.vercel.app/_app/immutable/assets/04-rooftop.DLUQSw2n.jpg', caption: 'Stargazing on the roof' }
+    ],
     accent: 'radial-gradient(circle at 30% 30%, #3dff8a55, transparent 55%), radial-gradient(circle at 75% 70%, #ffffff22, transparent 50%), #050a07'
   },
   {
@@ -53,6 +62,8 @@ export const projects = [
       'A structured project hub covering the idea, features and team behind Listo.',
     stack: ['Google Sites', 'UI/UX', 'Teamwork'],
     url: 'https://sites.google.com/cec.edu.ph/listo-strixnoctis/home',
+    // TODO: add screenshots of Listo to static/projects/ and list them here, e.g. { src: '/projects/listo-1.jpg', caption: 'Home' }
+    images: [],
     accent: 'linear-gradient(135deg, #0c1a12 0%, #050505 60%), radial-gradient(circle at 80% 20%, #3dff8a44, transparent 50%)'
   },
   {
@@ -70,6 +81,13 @@ export const projects = [
       'Five heroes you can swap mid-fight, 23 upgrade cards, a traveling merchant, elite orcs, survive/defend/rescue missions and three multi-phase boss fights.',
     stack: ['Unity', 'C#', 'Pixel Art', 'Game Design'],
     url: 'https://dungeon-siege.vercel.app/',
+    play: 'https://dungeon-siege.vercel.app/play/',
+    images: [
+      { src: 'https://dungeon-siege.vercel.app/img/shot-defend.jpg', caption: 'Holding the banner' },
+      { src: 'https://dungeon-siege.vercel.app/img/shot-rescue.jpg', caption: 'A prisoner waits below' },
+      { src: 'https://dungeon-siege.vercel.app/img/shot-survive.jpg', caption: 'The horde never stops' }
+    ],
+    logo: 'https://dungeon-siege.vercel.app/img/logo.png',
     accent: 'radial-gradient(circle at 50% 110%, #3dff8a66, transparent 55%), repeating-linear-gradient(90deg, #ffffff08 0 1px, transparent 1px 28px), #060606'
   }
 ];
@@ -80,6 +98,40 @@ export const stack = {
   'Tools': ['Git', 'GitHub', 'Vercel', 'VS Code', 'Google Sites'],
   'Games': ['Unity', 'C#', '3D', 'Pixel art', 'Level design']
 };
+
+export const expertise = [
+  {
+    title: 'Game Development', em: '& Design',
+    meta: 'Unity · C# · 3D · Pixel art',
+    body: 'Designing and building games people can play right in the browser: combat, progression, upgrades, bosses and the small touches that make a world feel alive.',
+    points: ['Unity & C# gameplay systems', 'Level, mission & boss design', '3D worlds and pixel-art sprites', 'Free, instant browser releases']
+  },
+  {
+    title: 'Interactive Web', em: '& Motion',
+    meta: 'SvelteKit · JavaScript · CSS',
+    body: 'Landing pages and web experiences with smooth scrolling, reveals and micro-interactions, built fast and responsive with SvelteKit.',
+    points: ['SvelteKit & Svelte 5', 'Scroll and hover animations', 'Responsive layouts', 'Deployed on Vercel']
+  },
+  {
+    title: 'UI/UX', em: '& Visual Design',
+    meta: 'Figma · Prototyping · Branding',
+    body: 'Clean, human-centered interfaces: from wireframes and prototypes to the final colors, type and layout.',
+    points: ['Wireframes & prototypes', 'Design systems & theming', 'Typography & color', 'Accessibility basics']
+  },
+  {
+    title: 'Teamwork', em: '& Delivery',
+    meta: 'Git · GitHub · Docs',
+    body: 'Planning, building and presenting projects with a team, with clear documentation anyone can follow.',
+    points: ['Git & GitHub workflow', 'Project documentation', 'Presenting work', 'Team Strix Noctis & Pzytrix Studios']
+  }
+];
+
+// slugs from https://simpleicons.org
+export const techIcons = [
+  ['Unity', 'unity'], ['C#', 'sharp'], ['Svelte', 'svelte'], ['JavaScript', 'javascript'], ['HTML5', 'html5'],
+  ['CSS', 'css'], ['Tailwind', 'tailwindcss'], ['Three.js', 'threedotjs'], ['Figma', 'figma'], ['Git', 'git'],
+  ['GitHub', 'github'], ['Vercel', 'vercel'], ['Canva', 'canva'], ['Google Sites', 'google']
+];
 
 export const highlights = [
   { value: '03', label: 'Featured projects', note: 'Web, game & team builds' },
