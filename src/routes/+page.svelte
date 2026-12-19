@@ -109,7 +109,7 @@
       <div class="card" style="transform: rotateX({tilt.x}deg) rotateY({tilt.y}deg)">
         <div class="card-top mono"><span>{profile.handle}</span><span>06 · PORTRAIT</span></div>
         <div class="photo">
-          <img src="/portrait.webp" alt={profile.name} draggable="false" />
+          <img src="/portrait-bw.webp" alt={profile.name} draggable="false" />
         </div>
         <div class="card-bot mono"><span>{profile.name.toUpperCase()}</span><span class="g">● AVAILABLE</span></div>
       </div>
