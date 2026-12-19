@@ -50,20 +50,28 @@ export const projects = [
   {
     id: 'listo',
     index: '02',
-    title: 'Listo',
-    category: 'Team Project',
+    title: 'Listo! Disaster Ready',
+    category: '3D Educational Game',
     year: '2025',
     role: 'Team Strix Noctis',
     summary:
-      'A school project built with team Strix Noctis, with a project site that covers the idea, features and team behind Listo.',
+      'A cozy first-person 3D game that teaches Filipino kids what to do in fires, earthquakes, typhoons, floods, landslides and volcanic eruptions, with firefighter Kuya Listo at their side.',
     challenge:
-      'Plan, build and present a complete project as a team, with clear documentation anyone can follow.',
+      'Teach serious disaster safety to young kids without scaring them, and make it feel local: real Filipino places, two languages, and lessons that match the official preparedness handbook.',
     solution:
-      'A structured project hub covering the idea, features and team behind Listo.',
-    stack: ['Google Sites', 'UI/UX', 'Teamwork'],
-    url: 'https://sites.google.com/cec.edu.ph/listo-strixnoctis/home',
-    // TODO: add screenshots of Listo to static/projects/ and list them here, e.g. { src: '/projects/listo-1.jpg', caption: 'Home' }
-    images: [],
+      'Six chapters set in real places (Tondo, Marikina, Tacloban, Malabon, Itogon, Albay) with 18 missions, 18 wordless safety cards and a scrapbook-style safety journal. Kuya Listo guides on Easy, gives hints on Medium and lets kids go alone on Hard. Built in Unity 6 for Android and PC, in Filipino and English.',
+    stack: ['Unity', 'C#', 'Blender', 'UI/UX', 'Game Design'],
+    url: 'https://listo-website-testing.vercel.app/',
+    play: 'https://listo-website-testing.vercel.app/play/',
+    logo: 'https://listo-website-testing.vercel.app/assets/ui/ListoLogo.png',
+    images: [
+      { src: 'https://listo-website-testing.vercel.app/assets/ui/MenuBackdrop.png', caption: 'Main menu: Mayon Volcano across a lily pond' },
+      { src: 'https://listo-website-testing.vercel.app/assets/design/menu_art_preview.png', caption: 'Menu art, chapter photos, portraits and icons' },
+      { src: 'https://listo-website-testing.vercel.app/assets/design/journal_chapters_preview.png', caption: 'My Safety Journal: choose a chapter' },
+      { src: 'https://listo-website-testing.vercel.app/assets/design/my_cards_preview.png', caption: 'My Cards: the 18 safety cards album' },
+      { src: 'https://listo-website-testing.vercel.app/assets/design/kuya_listo_turnaround.png', caption: 'Kuya Listo character turnaround' },
+      { src: 'https://listo-website-testing.vercel.app/assets/design/city_kit_preview.png', caption: 'City kit pieces built in Blender' }
+    ],
     accent: 'linear-gradient(135deg, #0c1a12 0%, #050505 60%), radial-gradient(circle at 80% 20%, #3dff8a44, transparent 50%)'
   },
   {
