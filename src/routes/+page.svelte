@@ -4,6 +4,11 @@
   import Nav from '$lib/components/Nav.svelte';
   import MatrixRain from '$lib/components/MatrixRain.svelte';
   import Badge from '$lib/components/Badge.svelte';
+  import Cursor from '$lib/components/Cursor.svelte';
+  import ScrollUI from '$lib/components/ScrollUI.svelte';
+  import { reveal, magnetic, countUp, tilt as tiltAction } from '$lib/motion.js';
+  import { fade, fly, scale, slide as slideT } from 'svelte/transition';
+  import { cubicOut } from 'svelte/easing';
   import { profile, projects, stack, highlights, expertise, techIcons } from '$lib/data.js';
 
   let slide = $state(0);
@@ -38,13 +43,6 @@
     return () => clearTimeout(t);
   });
 
-  // scroll reveal
-  function reveal(node) {
-    node.classList.add('reveal');
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { node.classList.add('in'); io.disconnect(); } }, { threshold: 0.12 });
-    io.observe(node);
-    return { destroy: () => io.disconnect() };
-  }
 
   // 3D tilt for portrait card
   let tilt = $state({ x: 0, y: 0 });
@@ -91,21 +89,23 @@
   <MatrixRain />
   <div class="wrap hero-grid" class:show={loaded}>
     <div class="hero-text">
-      <p class="eyebrow">Portfolio '26 <b>·</b> {profile.handle}</p>
-      <h1 class="serif"><em>{profile.name}</em><span class="dot">.</span></h1>
-      <p class="role">A <span class="typed mono">{role}<i>_</i></span> based in the {profile.location}.</p>
-      <p class="tagline">{profile.tagline}</p>
-      <div class="ctas">
-        <a href="#work" class="btn solid">See works</a>
-        <a href="#stack" class="btn">Explore tech stack</a>
-        <button class="btn" onclick={() => (contactOpen = true)}>Reach out…</button>
+      <p class="eyebrow seq" style="--d:0ms">Portfolio '26 <b>·</b> {profile.handle}</p>
+      <h1 class="serif" aria-label={profile.name}>
+        {#each profile.name.split(' ') as word, wi}{#if wi > 0}{' '}{/if}<span class="mask"><em class="word" style="--d:{120 + wi * 110}ms">{word}</em></span>{/each}<span class="dot seq" style="--d:520ms">.</span>
+      </h1>
+      <p class="role seq" style="--d:560ms">A <span class="typed mono">{role}<i>_</i></span> based in the {profile.location}.</p>
+      <p class="tagline seq" style="--d:660ms">{profile.tagline}</p>
+      <div class="ctas seq" style="--d:760ms">
+        <a href="#work" class="btn solid" use:magnetic>See works</a>
+        <a href="#stack" class="btn" use:magnetic>Explore tech stack</a>
+        <button class="btn" use:magnetic onclick={() => (contactOpen = true)}>Reach out…</button>
       </div>
-      <div class="socials mono">
+      <div class="socials mono seq" style="--d:860ms">
         {#each profile.socials as s}<a href={s.href} target="_blank" rel="noreferrer">{s.label} ↗</a>{/each}
       </div>
     </div>
 
-    <div class="card-wrap" role="presentation" onmousemove={onTilt} onmouseleave={() => (tilt = { x: 0, y: 0 })}>
+    <div class="card-wrap seq-card" role="presentation" onmousemove={onTilt} onmouseleave={() => (tilt = { x: 0, y: 0 })}>
       <div class="card" style="transform: rotateX({tilt.x}deg) rotateY({tilt.y}deg)">
         <img class="pic" src="/portrait.webp" alt={profile.name} draggable="false" />
         <div class="grid-ov" aria-hidden="true"></div>
@@ -132,7 +132,7 @@
     <div>
       <p class="eyebrow"><b>01</b> / Selected work</p>
       <h2 class="serif">Featured <em>case studies</em></h2>
-      <p class="sub">Click a project to open its case study. Use <kbd>←</kbd> <kbd>→</kbd> to browse and <kbd>Esc</kbd> to close.</p>
+      <p class="sub">Click a project to open its case study<span class="kbd-hint">. Use <kbd>←</kbd> <kbd>→</kbd> to browse and <kbd>Esc</kbd> to close</span>.</p>
     </div>
     <div class="chips">
       {#each categories as c}
@@ -143,7 +143,7 @@
 
   <div class="bento">
     {#each shown as p, i (p.id)}
-      <button class="proj" class:wide={i === 0 && filter === 'All'} onclick={() => openProject(p)} use:reveal>
+      <button class="proj" class:wide={i === 0 && filter === 'All'} onclick={() => openProject(p)} use:reveal={{ delay: (i % 2) * 120 }} use:tiltAction>
         <div class="thumb" style="background:{p.accent}">
           <span class="big serif">{p.title}</span>
           {#if p.images.length}<img class="shot" src={p.images[0].src} alt="{p.title} screenshot" loading="lazy" onerror={hideBroken} />{/if}
@@ -199,11 +199,11 @@
       <p class="eyebrow"><b>03</b> / Expertise</p>
       <h2 class="serif">How I bring ideas <em>to life</em></h2>
     </div>
-    <button class="btn" onclick={() => (contactOpen = true)}>Discuss a project ↗</button>
+    <button class="btn" use:magnetic onclick={() => (contactOpen = true)}>Discuss a project ↗</button>
   </div>
   <div class="exp">
     {#each expertise as x, i}
-      <div class="row" class:open={openExp === i} use:reveal>
+      <div class="row" class:open={openExp === i} use:reveal={{ delay: i * 80 }}>
         <button class="row-h" onclick={() => (openExp = openExp === i ? -1 : i)} aria-expanded={openExp === i}>
           <span class="mono small">{String(i + 1).padStart(2, '0')}</span>
           <span class="serif rt">{x.title} <em>{x.em}</em></span>
@@ -211,7 +211,7 @@
           <span class="pm">{openExp === i ? '−' : '+'}</span>
         </button>
         {#if openExp === i}
-          <div class="row-b">
+          <div class="row-b" transition:slideT={{ duration: 380, easing: cubicOut }}>
             <p>{x.body}</p>
             <ul>{#each x.points as pt}<li>{pt}</li>{/each}</ul>
           </div>
@@ -225,9 +225,9 @@
 <section id="highlights" class="wrap section">
   <p class="eyebrow" use:reveal><b>04</b> / Highlights</p>
   <div class="stats">
-    {#each highlights as h}
-      <div class="stat" use:reveal>
-        <span class="serif num">{h.value}</span>
+    {#each highlights as h, i}
+      <div class="stat" use:reveal={{ delay: i * 90 }}>
+        <span class="serif num" use:countUp={h.value}>{h.value}</span>
         <span class="lbl">{h.label}</span>
         <span class="mono small">{h.note}</span>
         <i></i>
@@ -244,8 +244,8 @@
     <p class="sub">Screenshots from my projects. Click one to view it larger.</p>
   </div>
   <div class="gallery">
-    {#each shots as s}
-      <button class="g-item" onclick={() => (lightbox = s)} use:reveal>
+    {#each shots as s, i}
+      <button class="g-item" onclick={() => (lightbox = s)} use:reveal={{ delay: (i % 3) * 90 }}>
         <img src={s.src} alt={s.caption} loading="lazy" onerror={hideBroken} />
         <span class="mono g-cap">{s.project.title} · {s.caption}</span>
       </button>
@@ -264,7 +264,7 @@
       smooth motion, clean layouts and interfaces that just feel right.
     </p>
     <div class="ctas">
-      <button class="btn solid" onclick={() => (contactOpen = true)}>Start a conversation ↗</button>
+      <button class="btn solid" use:magnetic onclick={() => (contactOpen = true)}>Start a conversation ↗</button>
       <a class="btn" href="https://github.com/Kjpahang06" target="_blank" rel="noreferrer">GitHub ↗</a>
     </div>
   </div>
@@ -285,8 +285,8 @@
 
 <!-- PROJECT MODAL -->
 {#if current}
-  <div class="overlay" role="presentation" onclick={(e) => e.target === e.currentTarget && (current = null)}>
-    <article class="modal glass" role="dialog" aria-modal="true" aria-label={current.title}>
+  <div class="overlay" transition:fade={{ duration: 220 }} role="presentation" onclick={(e) => e.target === e.currentTarget && (current = null)}>
+    <article class="modal glass" transition:fly={{ y: 40, duration: 420, easing: cubicOut }} role="dialog" aria-modal="true" aria-label={current.title}>
       <button class="x" onclick={() => (current = null)} aria-label="Close">✕</button>
       <p class="mono small">{current.index} · {current.category} · {current.year}</p>
       <h3 class="serif">{current.title}</h3>
@@ -323,8 +323,8 @@
 {/if}
 
 {#if lightbox}
-  <div class="overlay" role="presentation" onclick={(e) => e.target === e.currentTarget && (lightbox = null)}>
-    <figure class="lb">
+  <div class="overlay" transition:fade={{ duration: 220 }} role="presentation" onclick={(e) => e.target === e.currentTarget && (lightbox = null)}>
+    <figure class="lb" transition:scale={{ start: 0.94, duration: 320, easing: cubicOut }}>
       <button class="x" onclick={() => (lightbox = null)} aria-label="Close">✕</button>
       <img src={lightbox.src} alt={lightbox.caption} />
       <figcaption class="mono">{lightbox.project.title} · {lightbox.caption} <span>← → to browse</span></figcaption>
@@ -332,12 +332,14 @@
   </div>
 {/if}
 
+<Cursor />
+<ScrollUI />
 <div class="kbd-chip glass mono"><kbd>←</kbd><kbd>→</kbd> browse · <kbd>Esc</kbd> close</div>
 
 <!-- CONTACT MODAL -->
 {#if contactOpen}
-  <div class="overlay" role="presentation" onclick={(e) => e.target === e.currentTarget && (contactOpen = false)}>
-    <div class="modal contact glass" role="dialog" aria-modal="true" aria-label="Contact">
+  <div class="overlay" transition:fade={{ duration: 220 }} role="presentation" onclick={(e) => e.target === e.currentTarget && (contactOpen = false)}>
+    <div class="modal contact glass" transition:fly={{ y: 40, duration: 420, easing: cubicOut }} role="dialog" aria-modal="true" aria-label="Contact">
       <button class="x" onclick={() => (contactOpen = false)} aria-label="Close">✕</button>
       <div class="c-left">
         <p class="eyebrow">Direct inquiry</p>
@@ -368,9 +370,23 @@
   /* hero */
   .hero { position: relative; min-height: 100svh; display: flex; align-items: center; overflow: hidden; }
   .hero::after { content: ''; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
-  .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: center; padding-top: 5rem;
+  .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: center; padding-top: 5rem; padding-bottom: 4rem;
     opacity: 0; transform: translateY(30px); transition: 1.1s cubic-bezier(.2,.7,.2,1) .2s; }
   .hero-grid.show { opacity: 1; transform: none; }
+  .mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0 .08em .14em 0; margin-bottom: -.14em; }
+  .word { display: inline-block; transform: translateY(110%); }
+  .seq { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+  .seq-card { opacity: 0; transform: translateY(30px) scale(.94) rotate(2deg); }
+  .show .word { animation: wordUp .9s cubic-bezier(.2,.8,.2,1) var(--d) both; }
+  .show .seq { animation: rise .8s cubic-bezier(.2,.7,.2,1) var(--d) both; }
+  .show .seq-card { animation: cardIn 1.1s cubic-bezier(.2,.8,.2,1) .25s both; }
+  @keyframes wordUp { to { transform: none; } }
+  @keyframes rise { to { opacity: 1; transform: none; filter: none; } }
+  @keyframes cardIn { to { opacity: 1; transform: none; } }
+  .card-wrap { animation: none; }
+  .show .card { animation: floaty 7s ease-in-out 1.4s infinite; }
+  @keyframes floaty { 50% { translate: 0 -8px; } }
+  @media (prefers-reduced-motion: reduce) { .word, .seq, .seq-card { opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; } .show .card { animation: none; } }
   h1 { font-size: clamp(2.8rem, 6.4vw, 5.6rem); line-height: .92; margin: 1rem 0; letter-spacing: -.02em; }
   h1 em { color: var(--text); }
   .dot { color: var(--green); }
@@ -457,7 +473,9 @@
 
   h1 { white-space: nowrap; }
   .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2,.7,.2,1), filter .5s; filter: saturate(.85); }
-  .proj:hover .shot { transform: scale(1.05); filter: saturate(1.05); }
+  .proj:hover .shot { transform: scale(1.08) translate(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -14px)); filter: saturate(1.05); }
+  .proj { transition: opacity .9s ease var(--rd, 0ms), filter .9s ease var(--rd, 0ms), border-color .3s, transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .4s; }
+  .proj:hover { box-shadow: 0 30px 60px -30px var(--shadow), 0 0 40px -20px var(--glow); }
   .thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 55%, #050505cc); pointer-events: none; }
   .plogo { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); width: 46%; z-index: 2; filter: drop-shadow(0 6px 20px #000); }
   .live { z-index: 2; }
@@ -508,6 +526,7 @@
   .lb .x { top: -2.8rem; right: 0; }
 
   .kbd-chip { position: fixed; left: 1rem; bottom: 1rem; z-index: 40; font-size: .62rem; color: var(--muted); padding: .4rem .7rem; border-radius: 999px; display: flex; align-items: center; gap: .3rem; }
+  @media (hover: none), (pointer: coarse) { .kbd-hint, .kbd-chip { display: none !important; } }
   @media (max-width: 860px) { .kbd-chip { display: none; } h1 { white-space: normal; } .row-b { grid-template-columns: 1fr; padding-left: .4rem; } .meta-r { display: none; } .row-h { grid-template-columns: 2.2rem 1fr 2rem; } }
 
   /* modals */
@@ -539,5 +558,27 @@
     .bento { grid-template-columns: 1fr; }
     .proj.wide { grid-column: auto; }
     .stats { grid-template-columns: 1fr 1fr; }
+    .section { padding: 5rem 0 1rem; }
+    .scroll { display: none; }
+    .hero { min-height: auto; padding-bottom: 2rem; }
+    .hero-grid { padding-top: 5.5rem; padding-bottom: 1rem; gap: 2rem; }
+    .head { margin-bottom: 1.5rem; }
+    .thumb { height: 200px; } .proj.wide .thumb { height: 230px; }
+    .marquee.big { padding: 2rem 0 .5rem; }
+  }
+  @media (max-width: 560px) {
+    .stack-grid { grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .tool { gap: .9rem; padding: .9rem; }
+    .tool .name { font-size: 1.35rem; }
+    .num { font-size: 2.8rem; }
+    .stat { padding: 1.1rem; }
+    .ctas .btn { padding: .7rem 1.05rem; font-size: .82rem; }
+    .socials { flex-wrap: wrap; gap: .9rem 1.2rem; }
+    .modal { padding: 1.4rem 1.1rem; border-radius: 1.1rem; max-height: 92vh; }
+    .modal h3 { font-size: 2rem; }
+    .overlay { padding: .6rem; align-items: end; }
+    .thumbs button { flex-basis: 84px; height: 52px; }
+    footer { flex-direction: column; align-items: flex-start; gap: .5rem; }
+    .marquee .track { font-size: 1.25rem; }
   }
 </style>

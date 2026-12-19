@@ -23,10 +23,13 @@ button { font: inherit; background: none; border: 0; cursor: pointer; color: inh
 .wrap { width: min(1180px, 92vw); margin: 0 auto; }
 .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: .68rem; letter-spacing: .25em; color: var(--muted); text-transform: uppercase; }
 .eyebrow b { color: var(--green-ink); font-weight: 400; }
-.btn { display: inline-flex; align-items: center; gap: .4rem; padding: .75rem 1.25rem; border-radius: 999px; font-size: .85rem; border: 1px solid var(--line); transition: .25s; }
+.btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .4rem; padding: .75rem 1.25rem; border-radius: 999px; font-size: .85rem; border: 1px solid var(--line); transition: .25s; }
 .btn:hover { border-color: var(--green); color: var(--green); }
 .btn.solid { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 500; }
 .btn.solid:hover { background: var(--green); border-color: var(--green); color: #000; }
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
-.reveal.in { opacity: 1; transform: none; }
+.reveal { opacity: 0; transform: translateY(32px); filter: blur(6px);
+  transition: opacity .9s ease var(--rd, 0ms), transform 1s cubic-bezier(.2,.7,.2,1) var(--rd, 0ms), filter .9s ease var(--rd, 0ms); }
+.reveal.in { opacity: 1; transform: none; filter: none; }
+@media (hover: hover) and (pointer: fine) { body, a, button { cursor: none; } input, textarea { cursor: text; } }
+@media (prefers-reduced-motion: reduce) { body, a, button { cursor: auto; } }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } html { scroll-behavior: auto; } }
