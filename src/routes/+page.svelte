@@ -46,6 +46,7 @@
 
   // 3D tilt for portrait card
   let tilt = $state({ x: 0, y: 0 });
+  let gray = $state(false);
   function onTilt(e) {
     const r = e.currentTarget.getBoundingClientRect();
     tilt = { x: ((e.clientY - r.top) / r.height - 0.5) * -10, y: ((e.clientX - r.left) / r.width - 0.5) * 12 };
@@ -106,12 +107,13 @@
     </div>
 
     <div class="card-wrap seq-card" role="presentation" onmousemove={onTilt} onmouseleave={() => (tilt = { x: 0, y: 0 })}>
-      <div class="card" style="transform: rotateX({tilt.x}deg) rotateY({tilt.y}deg)">
+      <button class="card" class:gray onclick={() => (gray = !gray)} aria-pressed={gray} aria-label="Tap to switch the photo between color and black and white"
+        style="transform: rotateX({tilt.x}deg) rotateY({tilt.y}deg)">
         <img class="pic" src="/portrait.webp" alt={profile.name} draggable="false" />
         <div class="grid-ov" aria-hidden="true"></div>
         <div class="card-top mono"><span>{profile.handle}</span><span>06 · PORTRAIT</span></div>
         <div class="card-bot mono"><span>{profile.name.toUpperCase()}</span><span class="g">● AVAILABLE</span></div>
-      </div>
+      </button>
     </div>
   </div>
   <a href="#work" class="scroll mono">SCROLL ↓</a>
@@ -402,7 +404,11 @@
   .card-wrap { perspective: 1000px; justify-self: center; }
   .card { position: relative; width: min(340px, 80vw); aspect-ratio: 3/4; border-radius: 1.3rem; overflow: hidden; background: #c9ccce;
     border: 1px solid var(--line); box-shadow: 0 40px 80px -30px var(--shadow), 0 0 60px -20px var(--glow); transition: transform .2s ease-out; }
-  .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; pointer-events: none; }
+  .card { display: block; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; pointer-events: none;
+    transition: filter .6s cubic-bezier(.2,.7,.2,1); }
+  .card.gray .pic { filter: grayscale(1) contrast(1.1); }
+  .card:active { scale: .985; }
   .grid-ov { position: absolute; inset: 0; pointer-events: none;
     background-image: linear-gradient(#ffffff26 1px, transparent 1px), linear-gradient(90deg, #ffffff26 1px, transparent 1px); background-size: 24px 24px;
     -webkit-mask-image: linear-gradient(#000, #0000 70%); mask-image: linear-gradient(#000, #0000 70%); }
