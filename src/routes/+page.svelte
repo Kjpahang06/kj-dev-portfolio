@@ -386,7 +386,7 @@
   .card-wrap { perspective: 1000px; justify-self: center; }
   .card { position: relative; width: min(340px, 80vw); aspect-ratio: 3/4; border-radius: 1.3rem; overflow: hidden; background: #c9ccce;
     border: 1px solid var(--line); box-shadow: 0 40px 80px -30px var(--shadow), 0 0 60px -20px var(--glow); transition: transform .2s ease-out; }
-  .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; pointer-events: none; }
+  .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; pointer-events: none; }
   .grid-ov { position: absolute; inset: 0; pointer-events: none;
     background-image: linear-gradient(#ffffff26 1px, transparent 1px), linear-gradient(90deg, #ffffff26 1px, transparent 1px); background-size: 24px 24px;
     -webkit-mask-image: linear-gradient(#000, #0000 70%); mask-image: linear-gradient(#000, #0000 70%); }
