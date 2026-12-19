@@ -48,12 +48,6 @@
 
   // 3D tilt for portrait card
   let tilt = $state({ x: 0, y: 0 });
-  let rv = $state({ x: 50, y: 40, on: false });
-  let locked = $state(false);
-  function onReveal(e) {
-    const r = e.currentTarget.getBoundingClientRect();
-    rv = { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100, on: true };
-  }
   function onTilt(e) {
     const r = e.currentTarget.getBoundingClientRect();
     tilt = { x: ((e.clientY - r.top) / r.height - 0.5) * -10, y: ((e.clientX - r.left) / r.width - 0.5) * 12 };
@@ -114,14 +108,10 @@
     <div class="card-wrap" role="presentation" onmousemove={onTilt} onmouseleave={() => (tilt = { x: 0, y: 0 })}>
       <div class="card" style="transform: rotateX({tilt.x}deg) rotateY({tilt.y}deg)">
         <div class="card-top mono"><span>{profile.handle}</span><span>06 · PORTRAIT</span></div>
-        <button class="photo" class:locked aria-label="Reveal photo" onpointermove={onReveal} onpointerleave={() => (rv = { ...rv, on: false })} onclick={() => (locked = !locked)}>
-          <img class="sketch" src="/portrait-sketch.webp" alt={profile.name} draggable="false" />
-          <img class="color" src="/portrait.webp" alt="" aria-hidden="true" draggable="false"
-            style="--mx:{rv.x}%; --my:{rv.y}%; --r:{locked ? 150 : rv.on ? 22 : 0}%" />
-          <div class="grid-ov"></div>
-          <div class="scan"></div>
-        </button>
-        <div class="card-bot mono"><span>{locked ? 'PHOTO LOCKED' : 'SKETCH REVEAL ACTIVE'}</span><span class="g">Click to {locked ? 'unlock' : 'lock'}</span></div>
+        <div class="photo">
+          <img src="/portrait.webp" alt={profile.name} draggable="false" />
+        </div>
+        <div class="card-bot mono"><span>{profile.name.toUpperCase()}</span><span class="g">● AVAILABLE</span></div>
       </div>
     </div>
   </div>
@@ -400,16 +390,7 @@
   .card-top, .card-bot { display: flex; justify-content: space-between; font-size: .6rem; letter-spacing: .15em; color: var(--muted); padding: .3rem .3rem .6rem; }
   .card-bot { padding: .7rem .3rem .2rem; }
   .photo { position: relative; aspect-ratio: 4/5; border-radius: 1rem; overflow: hidden; background: var(--panel-2); }
-  .photo { display: block; width: 100%; padding: 0; cursor: crosshair; }
   .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-  .photo .sketch { filter: contrast(1.05); }
-  .photo .color { --r: 0%; -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), #000 calc(var(--r) - 6%), transparent var(--r));
-    mask-image: radial-gradient(circle at var(--mx) var(--my), #000 calc(var(--r) - 6%), transparent var(--r)); transition: --r .45s cubic-bezier(.2,.7,.2,1); }
-  .grid-ov { position: absolute; inset: 0; pointer-events: none; opacity: .25;
-    background-image: linear-gradient(#0000000f 1px, transparent 1px), linear-gradient(90deg, #0000000f 1px, transparent 1px); background-size: 22px 22px; }
-  .scan { position: absolute; inset: 0; background: linear-gradient(transparent 0 48%, #3dff8a33 50%, transparent 52%); background-size: 100% 220%;
-    animation: scan 4s linear infinite; mix-blend-mode: screen; }
-  @keyframes scan { from { background-position: 0 -100%; } to { background-position: 0 200%; } }
   .scroll { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 3; font-size: .65rem; letter-spacing: .3em; color: var(--muted); }
 
   /* marquee */
