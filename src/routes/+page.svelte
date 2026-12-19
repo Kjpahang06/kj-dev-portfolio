@@ -107,10 +107,9 @@
 
     <div class="card-wrap" role="presentation" onmousemove={onTilt} onmouseleave={() => (tilt = { x: 0, y: 0 })}>
       <div class="card" style="transform: rotateX({tilt.x}deg) rotateY({tilt.y}deg)">
+        <img class="pic" src="/portrait.webp" alt={profile.name} draggable="false" />
+        <div class="grid-ov" aria-hidden="true"></div>
         <div class="card-top mono"><span>{profile.handle}</span><span>06 · PORTRAIT</span></div>
-        <div class="photo">
-          <img src="/portrait.webp" alt={profile.name} draggable="false" />
-        </div>
         <div class="card-bot mono"><span>{profile.name.toUpperCase()}</span><span class="g">● AVAILABLE</span></div>
       </div>
     </div>
@@ -385,12 +384,16 @@
   .socials a:hover { color: var(--green); }
 
   .card-wrap { perspective: 1000px; justify-self: center; }
-  .card { width: min(340px, 80vw); padding: .8rem; border-radius: 1.4rem; background: var(--panel); border: 1px solid var(--line);
-    box-shadow: 0 40px 80px -30px var(--shadow), 0 0 60px -20px var(--glow); transition: transform .2s ease-out; transform-style: preserve-3d; }
-  .card-top, .card-bot { display: flex; justify-content: space-between; font-size: .6rem; letter-spacing: .15em; color: var(--muted); padding: .3rem .3rem .6rem; }
-  .card-bot { padding: .7rem .3rem .2rem; }
-  .photo { position: relative; aspect-ratio: 4/5; border-radius: 1rem; overflow: hidden; background: var(--panel-2); }
-  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .card { position: relative; width: min(340px, 80vw); aspect-ratio: 3/4; border-radius: 1.3rem; overflow: hidden; background: #c9ccce;
+    border: 1px solid var(--line); box-shadow: 0 40px 80px -30px var(--shadow), 0 0 60px -20px var(--glow); transition: transform .2s ease-out; }
+  .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; pointer-events: none; }
+  .grid-ov { position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(#ffffff26 1px, transparent 1px), linear-gradient(90deg, #ffffff26 1px, transparent 1px); background-size: 24px 24px;
+    -webkit-mask-image: linear-gradient(#000, #0000 70%); mask-image: linear-gradient(#000, #0000 70%); }
+  .card-top, .card-bot { position: absolute; left: 0; right: 0; display: flex; justify-content: space-between; font-size: .58rem; letter-spacing: .16em; padding: 1rem 1.1rem; z-index: 2; }
+  .card-top { top: 0; color: #2b2f33; text-transform: uppercase; }
+  .card-bot { bottom: 0; padding-top: 3.5rem; color: #e9e9e9; background: linear-gradient(transparent, #000000d9); }
+  .card-bot .g { color: #3dff8a; }
   .scroll { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 3; font-size: .65rem; letter-spacing: .3em; color: var(--muted); }
 
   /* marquee */
