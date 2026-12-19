@@ -126,11 +126,10 @@ export const expertise = [
   }
 ];
 
-// slugs from https://simpleicons.org
+// logos shown in the scrolling row (see src/lib/icons.js)
 export const techIcons = [
-  ['Unity', 'unity'], ['C#', 'sharp'], ['Svelte', 'svelte'], ['JavaScript', 'javascript'], ['HTML5', 'html5'],
-  ['CSS', 'css'], ['Tailwind', 'tailwindcss'], ['Three.js', 'threedotjs'], ['Figma', 'figma'], ['Git', 'git'],
-  ['GitHub', 'github'], ['Vercel', 'vercel'], ['Canva', 'canva'], ['Google Sites', 'google']
+  'Unity', 'C#', 'Svelte', 'JavaScript', 'TypeScript', 'HTML5', 'CSS', 'Tailwind', 'Three.js', 'Blender',
+  'Figma', 'Aseprite', 'Git', 'GitHub', 'Vercel', 'Vite', 'Node.js', 'itch.io'
 ];
 
 export const highlights = [

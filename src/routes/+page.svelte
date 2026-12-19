@@ -4,6 +4,7 @@
   import Nav from '$lib/components/Nav.svelte';
   import MatrixRain from '$lib/components/MatrixRain.svelte';
   import Badge from '$lib/components/Badge.svelte';
+  import Icon from '$lib/components/Icon.svelte';
   import Cursor from '$lib/components/Cursor.svelte';
   import ScrollUI from '$lib/components/ScrollUI.svelte';
   import { reveal, magnetic, countUp, tilt as tiltAction } from '$lib/motion.js';
@@ -171,8 +172,8 @@
   </div>
   <div class="icons" aria-label="Technologies">
     <div class="itrack">
-      {#each [...techIcons, ...techIcons] as [name, slug]}
-        <span class="ic" title={name}><img src="https://cdn.simpleicons.org/{slug}/ffffff" alt={name} loading="lazy" onerror={hideBroken} /><i class="mono">{name}</i></span>
+      {#each [...techIcons, ...techIcons] as name}
+        <span class="ic" title={name}><span class="ic-box"><Icon {name} size={30} /></span><i class="mono">{name}</i></span>
       {/each}
     </div>
   </div>
@@ -185,7 +186,7 @@
     {#key stackTab}
       {#each stack[stackTab] as t, i}
         <div class="tool" style="animation-delay:{i * 50}ms">
-          <span class="mono small">{String(i + 1).padStart(2, '0')}</span>
+          <div class="tool-top"><span class="tool-ic"><Icon name={t} size={20} /></span><span class="mono small">{String(i + 1).padStart(2, '0')}</span></div>
           <span class="serif name">{t}</span>
           <span class="mono small g">{stackTab}</span>
         </div>
@@ -497,12 +498,21 @@
   .thumbs button.on, .thumbs button:hover { opacity: 1; border-color: var(--green); }
   .thumbs img { width: 100%; height: 100%; object-fit: cover; }
 
-  .icons { overflow: hidden; margin: 2rem 0 1rem; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-  .itrack { display: inline-flex; gap: 2.4rem; animation: marq 35s linear infinite; padding: .5rem 0; }
-  .ic { display: flex; align-items: center; gap: .6rem; opacity: .55; transition: .25s; white-space: nowrap; }
-  .ic:hover { opacity: 1; }
-  .ic img { width: 26px; height: 26px; }
-  .ic i { font-style: normal; font-size: .72rem; color: var(--muted); }
+  .icons { overflow: hidden; margin: 2.2rem 0 1.4rem; padding: 1.4rem 0; border-block: 1px solid var(--line);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .itrack { display: inline-flex; gap: 1.1rem; animation: marq 40s linear infinite; padding: .2rem 0 1.4rem; }
+  .icons:hover .itrack { animation-play-state: paused; }
+  .ic { position: relative; display: flex; flex-direction: column; align-items: center; color: var(--muted); transition: color .3s; }
+  .ic-box { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 1rem; border: 1px solid var(--line); background: var(--panel);
+    transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .3s, box-shadow .3s; }
+  .ic:hover { color: var(--text); }
+  .ic:hover .ic-box { transform: translateY(-4px); border-color: var(--green); box-shadow: 0 10px 30px -12px var(--glow); }
+  .ic i { position: absolute; top: 100%; margin-top: .45rem; font-style: normal; font-size: .62rem; letter-spacing: .08em; white-space: nowrap; opacity: 0; transition: opacity .25s; }
+  .ic:hover i { opacity: 1; }
+  .tool-top { display: flex; justify-content: space-between; align-items: center; }
+  .tool-ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); color: var(--text);
+    background: var(--panel-2); transition: border-color .3s, color .3s, transform .4s cubic-bezier(.2,.7,.2,1); }
+  .tool:hover .tool-ic { border-color: var(--green); color: var(--green-ink); transform: rotate(-8deg) scale(1.06); }
 
   .exp { border-top: 1px solid var(--line); }
   .row { border-bottom: 1px solid var(--line); }
@@ -575,6 +585,8 @@
   @media (max-width: 560px) {
     .stack-grid { grid-template-columns: 1fr 1fr; gap: .6rem; }
     .tool { gap: .9rem; padding: .9rem; }
+    .tool-ic { width: 34px; height: 34px; }
+    .ic-box { width: 52px; height: 52px; }
     .tool .name { font-size: 1.35rem; }
     .num { font-size: 2.8rem; }
     .stat { padding: 1.1rem; }
