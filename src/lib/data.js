@@ -25,16 +25,16 @@ export const projects = [
     id: 'our-universe',
     index: '01',
     title: 'Our Universe',
-    category: 'Interactive Web',
-    year: '2025',
-    role: 'Front-end Developer & Designer',
+    category: '3D Web Game',
+    year: '2026',
+    role: 'Developer & Designer',
     summary:
-      'An immersive, space-themed web experience — a little universe you can explore right in the browser.',
+      'A cozy 3D browser game for couples: dress up your characters, collect treasures, decorate your room, unlock seven places and write each other letters.',
     challenge:
-      'Make a website feel like a place: motion, depth and atmosphere, while staying fast and easy to navigate on any device.',
+      'Make a game two people can share from their own phones, with nothing to install, that keeps growing the more they play.',
     solution:
-      'A layered, animated interface with smooth transitions and responsive layouts, deployed on Vercel.',
-    stack: ['HTML', 'CSS', 'JavaScript', 'Vercel'],
+      'Seven places to unlock, each with its own song, plus 42 decorations, character customization, in-game chat, sealed letters, a private diary and seven color themes. It has its own SvelteKit landing page.',
+    stack: ['SvelteKit', '3D', 'Game Design', 'Vercel'],
     url: 'https://our-universe-world.vercel.app/',
     accent: 'radial-gradient(circle at 30% 30%, #3dff8a55, transparent 55%), radial-gradient(circle at 75% 70%, #ffffff22, transparent 50%), #050a07'
   },
@@ -46,7 +46,7 @@ export const projects = [
     year: '2025',
     role: 'Team Strix Noctis',
     summary:
-      'Listo — a school project by team Strix Noctis, documented and presented through its project site.',
+      'A school project built with team Strix Noctis, with a project site that covers the idea, features and team behind Listo.',
     challenge:
       'Plan, build and present a complete project as a team, with clear documentation anyone can follow.',
     solution:
@@ -60,15 +60,15 @@ export const projects = [
     index: '03',
     title: 'Dungeon Siege',
     category: 'Browser Game',
-    year: '2025',
-    role: 'Game Developer',
+    year: '2026',
+    role: 'Game Developer · Pzytrix Studios',
     summary:
-      'A dungeon game playable straight in the browser — fight your way through, no install needed.',
+      'A pixel-art horde survival game: pick a squad of three heroes, fight down twelve levels of orcs and face Zorc, the Impaler.',
     challenge:
-      'Build game logic, controls and feedback that feel responsive using only web technology.',
+      'Keep a top-down action game fresh across twelve levels of endless orc waves, while it still runs free in a desktop browser.',
     solution:
-      'A browser-based game loop with keyboard controls and an instantly playable Vercel deployment.',
-    stack: ['JavaScript', 'Canvas', 'Game Design', 'Vercel'],
+      'Five heroes you can swap mid-fight, 23 upgrade cards, a traveling merchant, elite orcs, survive/defend/rescue missions and three multi-phase boss fights.',
+    stack: ['Unity', 'C#', 'Pixel Art', 'Game Design'],
     url: 'https://dungeon-siege.vercel.app/',
     accent: 'radial-gradient(circle at 50% 110%, #3dff8a66, transparent 55%), repeating-linear-gradient(90deg, #ffffff08 0 1px, transparent 1px 28px), #060606'
   }
@@ -78,12 +78,12 @@ export const stack = {
   'Front-end': ['HTML', 'CSS', 'JavaScript', 'Svelte', 'SvelteKit', 'Tailwind'],
   'Design': ['Figma', 'UI/UX', 'Canva', 'Prototyping'],
   'Tools': ['Git', 'GitHub', 'Vercel', 'VS Code', 'Google Sites'],
-  'Games': ['Canvas API', 'Game loops', 'Level design']
+  'Games': ['Unity', 'C#', '3D', 'Pixel art', 'Level design']
 };
 
 export const highlights = [
   { value: '03', label: 'Featured projects', note: 'Web, game & team builds' },
-  { value: '03', label: 'Live deployments', note: 'Vercel & Google Sites' },
+  { value: '12', label: 'Game levels', note: 'In Dungeon Siege' },
   { value: '∞', label: 'Curiosity', note: 'Always learning something new' },
   { value: '24/7', label: 'Building', note: 'Ideas → shipped' }
 ];

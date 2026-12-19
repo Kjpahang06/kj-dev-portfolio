@@ -195,7 +195,7 @@
     <h2 class="serif">Crafting experiences<br />with <em>clarity & motion</em></h2>
     <p class="sub">
       I'm {profile.name}, a developer from the {profile.location} who loves turning ideas into things people can click,
-      play and explore. From space-themed web worlds to dungeon crawlers and team projects, I care about the details:
+      play and explore. From a cozy 3D game for couples to a pixel-art horde survival game and team projects, I care about the details:
       smooth motion, clean layouts and interfaces that just feel right.
     </p>
     <div class="ctas">
