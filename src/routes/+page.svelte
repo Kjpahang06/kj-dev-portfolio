@@ -1,0 +1,402 @@
+<script>
+  import { onMount } from 'svelte';
+  import Preloader from '$lib/components/Preloader.svelte';
+  import Nav from '$lib/components/Nav.svelte';
+  import MatrixRain from '$lib/components/MatrixRain.svelte';
+  import { profile, projects, stack, highlights } from '$lib/data.js';
+
+  let loaded = $state(false);
+  let current = $state(null); // open project
+  let contactOpen = $state(false);
+  let filter = $state('All');
+  let stackTab = $state(Object.keys(stack)[0]);
+
+  const categories = ['All', ...new Set(projects.map((p) => p.category))];
+  let shown = $derived(filter === 'All' ? projects : projects.filter((p) => p.category === filter));
+
+  // typing role
+  let role = $state('');
+  onMount(() => {
+    let i = 0, j = 0, del = false, t;
+    const step = () => {
+      const word = profile.roles[i];
+      role = word.slice(0, j);
+      if (!del && j === word.length) { del = true; t = setTimeout(step, 1600); return; }
+      if (del && j === 0) { del = false; i = (i + 1) % profile.roles.length; }
+      j += del ? -1 : 1;
+      t = setTimeout(step, del ? 40 : 85);
+    };
+    step();
+    return () => clearTimeout(t);
+  });
+
+  // scroll reveal
+  function reveal(node) {
+    node.classList.add('reveal');
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { node.classList.add('in'); io.disconnect(); } }, { threshold: 0.12 });
+    io.observe(node);
+    return { destroy: () => io.disconnect() };
+  }
+
+  // 3D tilt for portrait card
+  let tilt = $state({ x: 0, y: 0 });
+  function onTilt(e) {
+    const r = e.currentTarget.getBoundingClientRect();
+    tilt = { x: ((e.clientY - r.top) / r.height - 0.5) * -10, y: ((e.clientX - r.left) / r.width - 0.5) * 12 };
+  }
+
+  // keyboard
+  function onKey(e) {
+    if (e.key === 'Escape') { current = null; contactOpen = false; }
+    if (current && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      const i = projects.indexOf(current);
+      current = projects[(i + (e.key === 'ArrowRight' ? 1 : projects.length - 1)) % projects.length];
+    }
+  }
+
+  // contact form -> mailto
+  let form = $state({ name: '', email: '', scope: 'Web App', message: '' });
+  const scopes = ['Web App', 'UI/UX Design', 'Game', 'Collaboration', 'Just saying hi'];
+  function send(e) {
+    e.preventDefault();
+    const body = `${form.message}\n\n— ${form.name} (${form.email})`;
+    location.href = `mailto:${profile.email}?subject=${encodeURIComponent(`[${form.scope}] Hello from ${form.name}`)}&body=${encodeURIComponent(body)}`;
+  }
+</script>
+
+<svelte:window onkeydown={onKey} />
+<svelte:head>
+  <title>{profile.name} — Portfolio</title>
+  <meta name="description" content={profile.tagline} />
+</svelte:head>
+
+<Preloader bind:done={loaded} />
+<Nav onContact={() => (contactOpen = true)} />
+
+<!-- HERO -->
+<header id="home" class="hero">
+  <MatrixRain />
+  <div class="wrap hero-grid" class:show={loaded}>
+    <div class="hero-text">
+      <p class="eyebrow">Portfolio '26 <b>·</b> {profile.handle}</p>
+      <h1 class="serif"><em>{profile.first}</em><br />{profile.last}<span class="dot">.</span></h1>
+      <p class="role">A <span class="typed mono">{role}<i>_</i></span> based in the {profile.location}.</p>
+      <p class="tagline">{profile.tagline}</p>
+      <div class="ctas">
+        <a href="#work" class="btn solid">See works</a>
+        <a href="#stack" class="btn">Explore tech stack</a>
+        <button class="btn" onclick={() => (contactOpen = true)}>Reach out…</button>
+      </div>
+      <div class="socials mono">
+        {#each profile.socials as s}<a href={s.href} target="_blank" rel="noreferrer">{s.label} ↗</a>{/each}
+      </div>
+    </div>
+
+    <div class="card-wrap" role="presentation" onmousemove={onTilt} onmouseleave={() => (tilt = { x: 0, y: 0 })}>
+      <div class="card" style="transform: rotateX({tilt.x}deg) rotateY({tilt.y}deg)">
+        <div class="card-top mono"><span>{profile.handle}</span><span>No. 001</span></div>
+        <div class="photo">
+          <img class="bw" src="/portrait-bw.webp" alt={profile.name} />
+          <img class="color" src="/portrait.webp" alt="" aria-hidden="true" />
+          <div class="scan"></div>
+        </div>
+        <div class="card-bot mono"><span>{profile.name.toUpperCase()}</span><span class="g">● AVAILABLE</span></div>
+      </div>
+    </div>
+  </div>
+  <a href="#work" class="scroll mono">SCROLL ↓</a>
+</header>
+
+<!-- MARQUEE -->
+<div class="marquee" aria-hidden="true">
+  <div class="track serif">
+    {#each Array(2) as _}
+      <span>Web Development <b>✦</b> UI/UX Design <b>✦</b> Browser Games <b>✦</b> Interactive Experiences <b>✦</b>&nbsp;</span>
+    {/each}
+  </div>
+</div>
+
+<!-- WORK -->
+<section id="work" class="wrap section">
+  <div class="head" use:reveal>
+    <div>
+      <p class="eyebrow"><b>01</b> / Selected work</p>
+      <h2 class="serif">Featured <em>case studies</em></h2>
+      <p class="sub">Click a project to open its case study. Use <kbd>←</kbd> <kbd>→</kbd> to browse and <kbd>Esc</kbd> to close.</p>
+    </div>
+    <div class="chips">
+      {#each categories as c}
+        <button class="chip" class:on={filter === c} onclick={() => (filter = c)}>{c}</button>
+      {/each}
+    </div>
+  </div>
+
+  <div class="bento">
+    {#each shown as p, i (p.id)}
+      <button class="proj" class:wide={i === 0 && filter === 'All'} onclick={() => (current = p)} use:reveal>
+        <div class="thumb" style="background:{p.accent}">
+          <span class="big serif">{p.title}</span>
+          <span class="live mono"><i></i> Live</span>
+        </div>
+        <div class="meta">
+          <p class="mono small">{p.index} · {p.category} · {p.year}</p>
+          <h3 class="serif">{p.title}</h3>
+          <p class="desc">{p.summary}</p>
+          <div class="tags">{#each p.stack as s}<span>{s}</span>{/each}</div>
+        </div>
+      </button>
+    {/each}
+  </div>
+</section>
+
+<!-- STACK -->
+<section id="stack" class="wrap section">
+  <div use:reveal>
+    <p class="eyebrow"><b>02</b> / Tech stack & ecosystem</p>
+    <h2 class="serif">Tools & <em>technologies</em> I build with</h2>
+  </div>
+  <div class="chips" use:reveal>
+    {#each Object.keys(stack) as k}
+      <button class="chip" class:on={stackTab === k} onclick={() => (stackTab = k)}>{k}</button>
+    {/each}
+  </div>
+  <div class="stack-grid">
+    {#key stackTab}
+      {#each stack[stackTab] as t, i}
+        <div class="tool" style="animation-delay:{i * 50}ms">
+          <span class="mono small">{String(i + 1).padStart(2, '0')}</span>
+          <span class="serif name">{t}</span>
+          <span class="mono small g">{stackTab}</span>
+        </div>
+      {/each}
+    {/key}
+  </div>
+</section>
+
+<!-- HIGHLIGHTS -->
+<section id="highlights" class="wrap section">
+  <p class="eyebrow" use:reveal><b>03</b> / Highlights</p>
+  <div class="stats">
+    {#each highlights as h}
+      <div class="stat" use:reveal>
+        <span class="serif num">{h.value}</span>
+        <span class="lbl">{h.label}</span>
+        <span class="mono small">{h.note}</span>
+        <i></i>
+      </div>
+    {/each}
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="wrap section about">
+  <div use:reveal>
+    <p class="eyebrow"><b>04</b> / About</p>
+    <h2 class="serif">Crafting experiences<br />with <em>clarity & motion</em></h2>
+    <p class="sub">
+      I'm {profile.name}, a developer from the {profile.location} who loves turning ideas into things people can click,
+      play and explore. From space-themed web worlds to dungeon crawlers and team projects, I care about the details:
+      smooth motion, clean layouts and interfaces that just feel right.
+    </p>
+    <div class="ctas">
+      <button class="btn solid" onclick={() => (contactOpen = true)}>Start a conversation ↗</button>
+      <a class="btn" href="https://github.com/Kjpahang06" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </div>
+  </div>
+  <div class="badge" use:reveal>
+    <div class="lanyard"></div>
+    <div class="id glass">
+      <img src="/portrait-bw.webp" alt="" />
+      <p class="serif">{profile.name}</p>
+      <p class="mono small g">DEVELOPER · ID 001</p>
+    </div>
+  </div>
+</section>
+
+<!-- BIG MARQUEE + FOOTER -->
+<div class="marquee big" aria-hidden="true">
+  <div class="track serif">
+    {#each Array(2) as _}<span>BUILDING THE FUTURE <b>•</b> BUILDING THE FUTURE <b>•</b>&nbsp;</span>{/each}
+  </div>
+</div>
+<footer class="wrap">
+  <span class="mono small">© {new Date().getFullYear()} {profile.name}</span>
+  <span class="mono small">Built with SvelteKit <b class="g">●</b></span>
+  <a href="#home" class="mono small">Back to top ↑</a>
+</footer>
+
+<!-- PROJECT MODAL -->
+{#if current}
+  <div class="overlay" role="presentation" onclick={(e) => e.target === e.currentTarget && (current = null)}>
+    <article class="modal glass" role="dialog" aria-modal="true" aria-label={current.title}>
+      <button class="x" onclick={() => (current = null)} aria-label="Close">✕</button>
+      <p class="mono small">{current.index} · {current.category} · {current.year}</p>
+      <h3 class="serif">{current.title}</h3>
+      <p class="mono small g">{current.role}</p>
+      <div class="m-thumb" style="background:{current.accent}"><span class="serif">{current.title}</span></div>
+      <div class="m-cols">
+        <div><p class="eyebrow">The challenge</p><p>{current.challenge}</p></div>
+        <div><p class="eyebrow">The solution</p><p>{current.solution}</p></div>
+      </div>
+      <div class="tags">{#each current.stack as s}<span>{s}</span>{/each}</div>
+      <div class="ctas">
+        <a class="btn solid" href={current.url} target="_blank" rel="noreferrer">Visit live site ↗</a>
+        <button class="btn" onclick={() => onKey({ key: 'ArrowRight' })}>Next project →</button>
+      </div>
+    </article>
+  </div>
+{/if}
+
+<!-- CONTACT MODAL -->
+{#if contactOpen}
+  <div class="overlay" role="presentation" onclick={(e) => e.target === e.currentTarget && (contactOpen = false)}>
+    <div class="modal contact glass" role="dialog" aria-modal="true" aria-label="Contact">
+      <button class="x" onclick={() => (contactOpen = false)} aria-label="Close">✕</button>
+      <div class="c-left">
+        <p class="eyebrow">Direct inquiry</p>
+        <h3 class="serif">Start a <em>conversation.</em></h3>
+        <p class="sub">Share your project idea, collaboration or opportunity. Your message opens in your email app, addressed to <span class="mono g">{profile.email}</span>.</p>
+        <p class="mono small">📍 {profile.location}</p>
+      </div>
+      <form onsubmit={send}>
+        <label>Your name *<input required bind:value={form.name} placeholder="Juan Dela Cruz" /></label>
+        <label>Email *<input required type="email" bind:value={form.email} placeholder="you@email.com" /></label>
+        <span class="lab">Project scope</span>
+        <div class="chips">
+          {#each scopes as s}<button type="button" class="chip" class:on={form.scope === s} onclick={() => (form.scope = s)}>{s}</button>{/each}
+        </div>
+        <label>Message *<textarea required rows="4" maxlength="1200" bind:value={form.message} placeholder="Tell me about it…"></textarea></label>
+        <button class="btn solid send" type="submit">Send inquiry ↗</button>
+      </form>
+    </div>
+  </div>
+{/if}
+
+<style>
+  em { font-style: italic; color: var(--green); }
+  .g { color: var(--green); }
+  .small { font-size: .68rem; letter-spacing: .08em; color: var(--muted); }
+  kbd { font-family: 'JetBrains Mono', monospace; font-size: .7rem; padding: .1rem .35rem; border: 1px solid var(--line); border-radius: 4px; }
+
+  /* hero */
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: center; overflow: hidden; }
+  .hero::after { content: ''; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+  .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: center; padding-top: 5rem;
+    opacity: 0; transform: translateY(30px); transition: 1.1s cubic-bezier(.2,.7,.2,1) .2s; }
+  .hero-grid.show { opacity: 1; transform: none; }
+  h1 { font-size: clamp(3.2rem, 8vw, 6.8rem); line-height: .92; margin: 1rem 0; letter-spacing: -.02em; }
+  h1 em { color: var(--text); }
+  .dot { color: var(--green); }
+  .role { font-size: 1.15rem; color: var(--muted); }
+  .typed { color: var(--green); }
+  .typed i { animation: blink 1s steps(1) infinite; font-style: normal; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .tagline { max-width: 32rem; color: #bdbdbd; line-height: 1.6; }
+  .ctas { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.6rem; }
+  .socials { display: flex; gap: 1.4rem; margin-top: 1.8rem; font-size: .72rem; color: var(--muted); }
+  .socials a:hover { color: var(--green); }
+
+  .card-wrap { perspective: 1000px; justify-self: center; }
+  .card { width: min(340px, 80vw); padding: .8rem; border-radius: 1.4rem; background: #0c0c0c; border: 1px solid var(--line);
+    box-shadow: 0 40px 80px -30px #000, 0 0 0 1px #3dff8a10, 0 0 60px -20px #3dff8a40; transition: transform .2s ease-out; transform-style: preserve-3d; }
+  .card-top, .card-bot { display: flex; justify-content: space-between; font-size: .6rem; letter-spacing: .15em; color: var(--muted); padding: .3rem .3rem .6rem; }
+  .card-bot { padding: .7rem .3rem .2rem; }
+  .photo { position: relative; aspect-ratio: 4/5; border-radius: 1rem; overflow: hidden; background: #111; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .6s; }
+  .photo .color { opacity: 0; }
+  .card-wrap:hover .color { opacity: 1; }
+  .scan { position: absolute; inset: 0; background: linear-gradient(transparent 0 48%, #3dff8a33 50%, transparent 52%); background-size: 100% 220%;
+    animation: scan 4s linear infinite; mix-blend-mode: screen; }
+  @keyframes scan { from { background-position: 0 -100%; } to { background-position: 0 200%; } }
+  .scroll { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 3; font-size: .65rem; letter-spacing: .3em; color: var(--muted); }
+
+  /* marquee */
+  .marquee { overflow: hidden; border-block: 1px solid var(--line); padding: 1.1rem 0; white-space: nowrap; }
+  .track { display: inline-flex; animation: marq 30s linear infinite; font-size: 1.6rem; font-style: italic; color: #cfcfcf; }
+  .track b { color: var(--green); font-weight: 400; margin: 0 1rem; }
+  .marquee.big { border: 0; padding: 3rem 0 1rem; }
+  .marquee.big .track { font-size: clamp(3rem, 9vw, 8rem); color: #fff; animation-duration: 22s; }
+  @keyframes marq { to { transform: translateX(-50%); } }
+
+  /* sections */
+  .section { padding: 8rem 0 2rem; }
+  h2 { font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1; margin: .8rem 0 1rem; letter-spacing: -.01em; }
+  .sub { color: var(--muted); max-width: 36rem; line-height: 1.65; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+  .chip { padding: .45rem .9rem; border-radius: 999px; border: 1px solid var(--line); font-size: .78rem; color: var(--muted); transition: .2s; }
+  .chip:hover { color: #fff; }
+  .chip.on { background: #fff; color: #000; border-color: #fff; }
+
+  .bento { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .proj { text-align: left; border-radius: 1.3rem; border: 1px solid var(--line); background: var(--panel); overflow: hidden; transition: border-color .3s, transform .3s; }
+  .proj.wide { grid-column: span 2; }
+  .proj:hover { border-color: #3dff8a66; transform: translateY(-4px); }
+  .thumb { position: relative; height: 240px; display: grid; place-items: center; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .proj.wide .thumb { height: 320px; }
+  .big { font-size: clamp(2.5rem, 6vw, 4.5rem); font-style: italic; color: #fff; text-shadow: 0 0 40px #3dff8a55; transition: transform .6s; }
+  .proj:hover .big { transform: scale(1.06); }
+  .live { position: absolute; top: 1rem; right: 1rem; display: flex; align-items: center; gap: .4rem; font-size: .62rem; letter-spacing: .1em;
+    padding: .3rem .6rem; border-radius: 999px; background: #000a; border: 1px solid var(--line); }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .meta { padding: 1.3rem 1.4rem 1.5rem; }
+  .meta h3 { font-size: 1.9rem; margin: .4rem 0; font-style: italic; }
+  .desc { color: var(--muted); font-size: .9rem; line-height: 1.55; margin: 0 0 1rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .tags span { font-family: 'JetBrains Mono', monospace; font-size: .62rem; padding: .25rem .55rem; border-radius: 6px; border: 1px solid var(--line); color: #bbb; }
+
+  .stack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .8rem; margin-top: 1.2rem; }
+  .tool { display: flex; flex-direction: column; gap: 1.6rem; padding: 1.2rem; border-radius: 1rem; border: 1px solid var(--line); background: var(--panel);
+    animation: pop .5s both; transition: border-color .25s; }
+  .tool:hover { border-color: #3dff8a66; }
+  .tool .name { font-size: 1.7rem; }
+  @keyframes pop { from { opacity: 0; transform: translateY(12px); } }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin-top: 1.5rem; }
+  .stat { position: relative; display: flex; flex-direction: column; gap: .4rem; padding: 1.4rem; border-radius: 1rem; border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
+  .num { font-size: 3.6rem; font-style: italic; line-height: 1; }
+  .lbl { font-weight: 500; }
+  .stat i { position: absolute; left: 1.4rem; bottom: 0; width: 2.5rem; height: 2px; background: var(--green); box-shadow: 0 0 10px var(--green); }
+
+  .about { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: center; }
+  .badge { display: flex; flex-direction: column; align-items: center; animation: sway 6s ease-in-out infinite; transform-origin: top center; }
+  @keyframes sway { 50% { transform: rotate(-3deg); } }
+  .lanyard { width: 2px; height: 90px; background: linear-gradient(#0000, var(--green)); }
+  .id { width: 230px; padding: 1rem; border-radius: 1.2rem; text-align: center; }
+  .id img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: top; border-radius: .8rem; }
+  .id p { margin: .6rem 0 0; font-size: 1.3rem; }
+  .id p.small { font-size: .65rem; margin-top: .3rem; }
+
+  footer { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 2rem 0 3rem; border-top: 1px solid var(--line); }
+
+  /* modals */
+  .overlay { position: fixed; inset: 0; z-index: 80; background: #000c; backdrop-filter: blur(6px); display: grid; place-items: center; padding: 1rem; animation: fadeIn .3s; }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .modal { position: relative; width: min(760px, 100%); max-height: 90vh; overflow: auto; border-radius: 1.4rem; padding: 2rem; background: #0b0b0bf2; animation: up .4s cubic-bezier(.2,.7,.2,1); }
+  @keyframes up { from { transform: translateY(30px); opacity: 0; } }
+  .modal h3 { font-size: 2.6rem; margin: .3rem 0; font-style: italic; }
+  .x { position: absolute; top: 1rem; right: 1rem; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); }
+  .x:hover { color: var(--green); border-color: var(--green); }
+  .m-thumb { height: 220px; border-radius: 1rem; margin: 1.2rem 0; display: grid; place-items: center; border: 1px solid var(--line); }
+  .m-thumb span { font-size: 3.5rem; font-style: italic; text-shadow: 0 0 40px #3dff8a66; }
+  .m-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.2rem; }
+  .m-cols p:last-child { color: #c4c4c4; line-height: 1.6; font-size: .92rem; }
+
+  .contact { width: min(920px, 100%); display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem; }
+  form { display: flex; flex-direction: column; gap: .8rem; }
+  label, .lab { display: flex; flex-direction: column; gap: .35rem; font-family: 'JetBrains Mono', monospace; font-size: .65rem; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+  input, textarea { font: inherit; font-family: Inter, sans-serif; font-size: .9rem; letter-spacing: 0; text-transform: none; color: #fff; background: #111; border: 1px solid var(--line);
+    border-radius: .7rem; padding: .7rem .8rem; outline: none; resize: vertical; }
+  input:focus, textarea:focus { border-color: var(--green); }
+  form .chips { margin: 0; }
+  .send { align-self: flex-end; }
+
+  @media (max-width: 860px) {
+    .hero-grid, .about, .contact, .m-cols { grid-template-columns: 1fr; }
+    .card-wrap { order: -1; }
+    .card { width: min(270px, 72vw); }
+    .bento { grid-template-columns: 1fr; }
+    .proj.wide { grid-column: auto; }
+    .stats { grid-template-columns: 1fr 1fr; }
+  }
+</style>
