@@ -764,7 +764,7 @@
     .hero { min-height: auto; padding-bottom: 2rem; }
     .hero-grid { padding-top: 5.5rem; padding-bottom: 1rem; gap: 2rem; }
     .head { margin-bottom: 1.5rem; }
-    .thumb { height: 220px; }
+    .thumb { height: auto; min-height: 220px; aspect-ratio: 16 / 8.6; }
     .marquee.big { padding: 2rem 0 .5rem; }
   }
   @media (max-width: 560px) {

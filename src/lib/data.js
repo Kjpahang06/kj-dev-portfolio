@@ -141,9 +141,7 @@ export const projects = [
       { src: 'https://listo-disaster-ready.vercel.app/strixnoctis/a/gobag.jpg', caption: 'Pack the Go-Bag before the timer runs out' },
       { src: 'https://listo-disaster-ready.vercel.app/strixnoctis/a/lesson.jpg', caption: 'Lesson check after a mission' },
       { src: 'https://listo-disaster-ready.vercel.app/assets/design/journal_chapters_preview.png', caption: 'My Safety Journal: choose a chapter' },
-      { src: 'https://listo-disaster-ready.vercel.app/strixnoctis/a/cards.jpg', caption: 'My Cards: the 18 safety cards album' },
-      { src: 'https://listo-disaster-ready.vercel.app/assets/design/kuya_listo_turnaround.png', caption: 'Kuya Listo character turnaround' },
-      { src: 'https://listo-disaster-ready.vercel.app/assets/design/city_kit_preview.png', caption: 'City kit pieces built in Blender' }
+      { src: 'https://listo-disaster-ready.vercel.app/strixnoctis/a/cards.jpg', caption: 'My Cards: the 18 safety cards album' }
     ],
     accent: 'linear-gradient(135deg, #0c1a12 0%, #050505 60%), radial-gradient(circle at 80% 20%, #3dff8a44, transparent 50%)'
   },
@@ -179,11 +177,11 @@ export const projects = [
     url: 'https://dungeon-siege.vercel.app/',
     play: 'https://dungeon-siege.vercel.app/play/',
     images: [
+      { src: '/projects/dungeon-siege-cover.webp', caption: 'Five heroes against the horde' },
       { src: 'https://dungeon-siege.vercel.app/img/shot-defend.jpg', caption: 'Holding the banner' },
       { src: 'https://dungeon-siege.vercel.app/img/shot-rescue.jpg', caption: 'A prisoner waits below' },
       { src: 'https://dungeon-siege.vercel.app/img/shot-survive.jpg', caption: 'The horde never stops' }
     ],
-    logo: 'https://dungeon-siege.vercel.app/img/logo.png',
     accent: 'radial-gradient(circle at 50% 110%, #3dff8a66, transparent 55%), repeating-linear-gradient(90deg, #ffffff08 0 1px, transparent 1px 28px), #060606'
   }
 ];
