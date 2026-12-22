@@ -692,10 +692,9 @@
   .row-b li { font-size: .88rem; color: var(--soft); padding-left: 1.1rem; position: relative; }
   .row-b li::before { content: ''; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
 
-  .gallery { columns: 3 280px; column-gap: .9rem; margin-top: 2rem; }
-  .g-item { position: relative; display: block; width: 100%; margin-bottom: .9rem; border-radius: 1rem; overflow: hidden; border: 1px solid var(--line); padding: 0; break-inside: avoid; }
-  .g-item.sk:not(.loaded) { aspect-ratio: 16/10; }
-  .g-item img { width: 100%; display: block; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; margin-top: 2rem; }
+  .g-item { position: relative; display: block; width: 100%; aspect-ratio: 16/10; border-radius: 1rem; overflow: hidden; border: 1px solid var(--line); padding: 0; }
+  .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
   .g-item:hover img { transform: scale(1.05); }
   .g-item:hover { border-color: #3dff8a66; }
   .g-cap { position: absolute; color: #fff; left: .7rem; bottom: .7rem; font-size: .62rem; padding: .3rem .6rem; border-radius: 999px; background: #000c; border: 1px solid var(--line); opacity: 0; transition: .3s; }
@@ -734,6 +733,8 @@
     .card-wrap { order: -1; }
     .card { width: min(270px, 72vw); }
     .bento { grid-template-columns: 1fr; }
+    .gallery { grid-template-columns: 1fr 1fr; }
+    .g-item:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 16/7; }
     .proj { grid-column: auto; }
     .stats { grid-template-columns: 1fr 1fr; }
     .section { padding: 5rem 0 1rem; }
@@ -746,6 +747,8 @@
   }
   @media (max-width: 560px) {
     .stack-grid { grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .gallery { grid-template-columns: 1fr; }
+    .g-item:last-child:nth-child(odd) { aspect-ratio: 16/10; }
     .tool { gap: .9rem; padding: .9rem; }
     .tool-ic { width: 34px; height: 34px; }
     .ic-box { width: 52px; height: 52px; }
