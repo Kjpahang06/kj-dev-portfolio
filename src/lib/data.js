@@ -134,9 +134,9 @@ export const projects = [
     url: 'https://listo-disaster-ready.vercel.app/',
     play: 'https://listo-disaster-ready.vercel.app/play/',
     video: 'https://youtu.be/1TZoFTSDmcw',
-    logo: 'https://listo-disaster-ready.vercel.app/assets/ui/ListoLogo.png',
+    focus: '53% 0%',
     images: [
-      { src: 'https://listo-disaster-ready.vercel.app/assets/ui/MenuBackdrop.png', caption: 'Main menu: Mayon Volcano across a lily pond' },
+      { src: 'https://listo-disaster-ready.vercel.app/strixnoctis/a/menu.jpg', caption: 'Main menu, in Filipino' },
       { src: 'https://listo-disaster-ready.vercel.app/strixnoctis/a/mission.jpg', caption: 'Fire mission: smoke in the house' },
       { src: 'https://listo-disaster-ready.vercel.app/strixnoctis/a/gobag.jpg', caption: 'Pack the Go-Bag before the timer runs out' },
       { src: 'https://listo-disaster-ready.vercel.app/strixnoctis/a/lesson.jpg', caption: 'Lesson check after a mission' },
