@@ -207,7 +207,7 @@
       <button class="proj" data-p={p.id} animate:flip={{ duration: 550, easing: cubicOut }} style="--span:{span(i, shown.length)}" onclick={() => openProject(p)} use:reveal={{ delay: (i % 2) * 120 }} use:tiltAction>
         <div class="thumb" class:sk={p.images.length} style="background:{p.accent}">
           <span class="big serif">{p.title}</span>
-          {#if p.images.length}<img class="shot" src={sized(p.images[0].src, 1600)} alt="{p.title} screenshot" loading="lazy" onerror={(e) => fallback(e, p.images[0].src)} use:skel />{/if}
+          {#if p.images.length}<img class="shot" style:object-position={p.focus} style:transform-origin={p.focus} src={sized(p.images[0].src, 1600)} alt="{p.title} screenshot" loading="lazy" onerror={(e) => fallback(e, p.images[0].src)} use:skel />{/if}
           {#if p.logo}<img class="plogo" src={sized(p.logo, 828)} alt="" loading="lazy" onerror={(e) => fallback(e, p.logo)} />{/if}
           <span class="live mono" class:private={!p.url}><i></i> {p.url ? 'Live' : 'Private app'}</span>
         </div>
@@ -576,7 +576,7 @@
     background: radial-gradient(420px circle at calc(50% + var(--px, 0) * 100%) calc(50% + var(--py, 0) * 100%), var(--glow), transparent 70%); }
   .proj:hover::after { opacity: .55; }
   .proj:hover { border-color: #3dff8a66; transform: translateY(-4px); }
-  .thumb { position: relative; width: 100%; height: 320px; flex: none; display: grid; place-items: center; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .thumb { position: relative; width: 100%; height: clamp(320px, 25vw, 380px); flex: none; display: grid; place-items: center; overflow: hidden; border-bottom: 1px solid var(--line); }
   .live.private i { background: #ffb547; box-shadow: 0 0 8px #ffb547; }
   .priv { align-self: center; font-size: .72rem; color: var(--muted); }
   .more { display: flex; justify-content: center; margin-top: 1.4rem; }
@@ -615,7 +615,7 @@
 
   h1 { white-space: nowrap; }
   .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2,.7,.2,1), filter .5s; filter: saturate(.85); }
-  .proj:hover .shot { transform: scale(1.08) translate(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -14px)); filter: saturate(1.05); }
+  .proj:hover .shot { transform: scale(1.05) translate(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -14px)); filter: saturate(1.05); }
   .proj { transition: opacity .9s ease var(--rd, 0ms), filter .9s ease var(--rd, 0ms), border-color .3s, transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .4s; }
   .proj:hover { box-shadow: 0 30px 60px -30px var(--shadow), 0 0 40px -20px var(--glow); }
   .thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 55%, #050505cc); pointer-events: none; }

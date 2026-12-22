@@ -176,6 +176,8 @@ export const projects = [
     stack: ['Unity', 'C#', 'Pixel Art', 'Game Design'],
     url: 'https://dungeon-siege.vercel.app/',
     play: 'https://dungeon-siege.vercel.app/play/',
+    // which part of the cover the card keeps when it crops (x y); 0% = top
+    focus: '50% 30%',
     images: [
       { src: '/projects/dungeon-siege-cover.webp', caption: 'Five heroes against the horde' },
       { src: 'https://dungeon-siege.vercel.app/img/shot-defend.jpg', caption: 'Holding the banner' },
