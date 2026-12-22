@@ -92,11 +92,13 @@ export const projects = [
       'Installs on the home screen, no app store needed'
     ],
     stack: ['JavaScript', 'Supabase', 'PWA', 'UI/UX', 'Vercel'],
-    url: 'https://twofold-us.vercel.app/',
+    url: 'https://meet-twofold.vercel.app/',
     images: [
-      { src: '/projects/twofold-cover.webp', caption: 'Welcome screens' },
-      { src: '/projects/twofold-dark.webp', caption: 'The same screens in dark mode' },
-      { src: '/projects/twofold-join.webp', caption: 'Pairing with a code' }
+      { src: '/projects/twofold-2-cover.webp', caption: 'Twofold' },
+      { src: '/projects/twofold-2-welcome.webp', caption: 'Welcome screens' },
+      { src: '/projects/twofold-2-chat.webp', caption: 'Chat, Instants and shared chat themes' },
+      { src: '/projects/twofold-2-together.webp', caption: 'Home and the Together page' },
+      { src: '/projects/twofold-2-memories.webp', caption: 'Memories, posts and Moments' }
     ],
     accent: 'radial-gradient(circle at 50% 45%, #0f5f4a, #07130f 62%)'
   },
