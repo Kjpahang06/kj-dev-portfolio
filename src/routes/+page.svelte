@@ -7,17 +7,25 @@
   import Icon from '$lib/components/Icon.svelte';
   import Cursor from '$lib/components/Cursor.svelte';
   import ScrollUI from '$lib/components/ScrollUI.svelte';
-  import { reveal, magnetic, countUp, tilt as tiltAction, skel } from '$lib/motion.js';
+  import { reveal, magnetic, countUp, tilt as tiltAction, skel, dialog } from '$lib/motion.js';
+  import { sized, fallback } from '$lib/img.js';
   import { fade, fly, scale, slide as slideT } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
   import { profile, projects, stack, highlights, expertise, techIcons } from '$lib/data.js';
 
+  const site = 'https://kj-dev-portfolio-alpha.vercel.app/';
   let slide = $state(0);
   let openExp = $state(0);
   let lightbox = $state(null);
-  const shots = projects.flatMap((p) => p.images.map((im) => ({ ...im, project: p })));
+  // gallery: take turns between projects so the first rows show all of them
+  const shots = Array.from({ length: Math.max(...projects.map((p) => p.images.length)) }, (_, i) =>
+    projects.filter((p) => p.images[i]).map((p) => ({ ...p.images[i], project: p }))).flat();
+  const FIRST = 9;
+  let allShots = $state(false);
+  const socials = profile.socials.filter((s) => s.href !== '#');
+  const hasEmail = !profile.email.endsWith('@example.com');
+  const article = (w) => (/^(IT|[aeio])/.test(w) ? 'An' : 'A');
   function openProject(p) { current = p; slide = 0; }
-  function hideBroken(e) { e.currentTarget.style.display = 'none'; }
 
   let loaded = $state(false);
   let current = $state(null); // open project
@@ -25,16 +33,21 @@
   let filter = $state('All');
   let stackTab = $state(Object.keys(stack)[0]);
 
-  const categories = ['All', ...new Set(projects.map((p) => p.category))];
-  let shown = $derived(filter === 'All' ? projects : projects.filter((p) => p.category === filter));
+  const categories = ['All', ...new Set(projects.map((p) => p.group))];
+  let shown = $derived(filter === 'All' ? projects : projects.filter((p) => p.group === filter));
 
   // typing role
+  // 4 projects alternate wide/narrow; other counts use halves, with a lone last card going full width
+  const span = (i, n) => (n === 4 ? (i % 3 ? 5 : 7) : n % 2 && i === n - 1 ? 12 : 6);
+
   let role = $state('');
+  let art = $state('A');
   onMount(() => {
     let i = 0, j = 0, del = false, t;
     const step = () => {
       const word = profile.roles[i];
       role = word.slice(0, j);
+      art = article(word);
       if (!del && j === word.length) { del = true; t = setTimeout(step, 1600); return; }
       if (del && j === 0) { del = false; i = (i + 1) % profile.roles.length; }
       j += del ? -1 : 1;
@@ -57,7 +70,7 @@
   function onKey(e) {
     if (e.key === 'Escape') { current = null; contactOpen = false; lightbox = null; }
     if (lightbox && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-      const i = shots.indexOf(lightbox);
+      const i = shots.findIndex((s) => s.src === lightbox.src);
       lightbox = shots[(i + (e.key === 'ArrowRight' ? 1 : shots.length - 1)) % shots.length];
       return;
     }
@@ -107,6 +120,15 @@
 <svelte:head>
   <title>{profile.name} — Portfolio</title>
   <meta name="description" content={profile.tagline} />
+  <link rel="canonical" href={site} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={site} />
+  <meta property="og:title" content="{profile.name} — Portfolio" />
+  <meta property="og:description" content={profile.tagline} />
+  <meta property="og:image" content="{site}og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <Preloader bind:done={loaded} />
@@ -121,7 +143,7 @@
       <h1 class="serif" aria-label={profile.name}>
         {#each profile.name.split(' ') as word, wi}{#if wi > 0}{' '}{/if}<span class="mask"><em class="word" style="--d:{120 + wi * 110}ms">{word}</em></span>{/each}<span class="dot seq" style="--d:520ms">.</span>
       </h1>
-      <p class="role seq" style="--d:560ms">A <span class="typed mono">{role}<i>_</i></span> based in the {profile.location}.</p>
+      <p class="role seq" style="--d:560ms">{art} <span class="typed mono">{role}<i>_</i></span> based in the {profile.location}.</p>
       <p class="tagline seq" style="--d:660ms">{profile.tagline}</p>
       <div class="ctas seq" style="--d:760ms">
         <a href="#work" class="btn solid" use:magnetic>See works</a>
@@ -129,7 +151,7 @@
         <button class="btn" use:magnetic onclick={() => (contactOpen = true)}>Reach out…</button>
       </div>
       <div class="socials mono seq" style="--d:860ms">
-        {#each profile.socials as s}<a href={s.href} target="_blank" rel="noreferrer">{s.label} ↗</a>{/each}
+        {#each socials as s}<a href={s.href} target="_blank" rel="noreferrer">{s.label} ↗</a>{/each}
       </div>
     </div>
 
@@ -172,12 +194,12 @@
 
   <div class="bento">
     {#each shown as p, i (p.id)}
-      <button class="proj" class:wide={i === 0 && filter === 'All'} onclick={() => openProject(p)} use:reveal={{ delay: (i % 2) * 120 }} use:tiltAction>
+      <button class="proj" style="--span:{span(i, shown.length)}" onclick={() => openProject(p)} use:reveal={{ delay: (i % 2) * 120 }} use:tiltAction>
         <div class="thumb" class:sk={p.images.length} style="background:{p.accent}">
           <span class="big serif">{p.title}</span>
-          {#if p.images.length}<img class="shot" src={p.images[0].src} alt="{p.title} screenshot" loading="lazy" onerror={hideBroken} use:skel />{/if}
-          {#if p.logo}<img class="plogo" src={p.logo} alt="" loading="lazy" onerror={hideBroken} />{/if}
-          <span class="live mono"><i></i> Live</span>
+          {#if p.images.length}<img class="shot" src={sized(p.images[0].src, 1600)} alt="{p.title} screenshot" loading="lazy" onerror={(e) => fallback(e, p.images[0].src)} use:skel />{/if}
+          {#if p.logo}<img class="plogo" src={sized(p.logo, 828)} alt="" loading="lazy" onerror={(e) => fallback(e, p.logo)} />{/if}
+          <span class="live mono" class:private={!p.url}><i></i> {p.url ? 'Live' : 'Private app'}</span>
         </div>
         <div class="meta">
           <p class="mono small">{p.index} · {p.category} · {p.year}</p>
@@ -273,13 +295,16 @@
     <p class="sub">Screenshots from my projects. Click one to view it larger.</p>
   </div>
   <div class="gallery">
-    {#each shots as s, i}
+    {#each allShots ? shots : shots.slice(0, FIRST) as s, i (s.src)}
       <button class="g-item sk" onclick={() => (lightbox = s)} use:reveal={{ delay: (i % 3) * 90 }}>
-        <img src={s.src} alt={s.caption} loading="lazy" onerror={hideBroken} use:skel />
+        <img src={sized(s.src, 828)} alt={s.caption} loading="lazy" onerror={(e) => fallback(e, s.src)} use:skel />
         <span class="mono g-cap">{s.project.title} · {s.caption}</span>
       </button>
     {/each}
   </div>
+  {#if !allShots && shots.length > FIRST}
+    <div class="more"><button class="btn" use:magnetic onclick={() => (allShots = true)}>Show all {shots.length} screenshots</button></div>
+  {/if}
 </section>
 
 <!-- ABOUT -->
@@ -289,7 +314,7 @@
     <h2 class="serif">Crafting experiences<br />with <em>clarity & motion</em></h2>
     <p class="sub">
       I'm {profile.name}, a developer from the {profile.location} who loves turning ideas into things people can click,
-      play and explore. From a cozy 3D game for couples to a pixel-art horde survival game and team projects, I care about the details:
+      play and explore. I've made a cozy 3D game for couples, a private messaging app for two, a pixel-art horde survival game and a disaster-safety game for kids. I care about the details:
       smooth motion, clean layouts and interfaces that just feel right.
     </p>
     <div class="ctas">
@@ -317,7 +342,7 @@
   {@const n = current.images.length}
   {@const pi = projects.findIndex((q) => q.id === current.id)}
   <div class="overlay" transition:fade={{ duration: 220 }} role="presentation" onclick={(e) => e.target === e.currentTarget && (current = null)}>
-    <article class="modal pmod glass" transition:fly={{ y: 40, duration: 420, easing: cubicOut }} role="dialog" aria-modal="true" aria-label={current.title}>
+    <div use:dialog class="modal pmod glass" transition:fly={{ y: 40, duration: 420, easing: cubicOut }} role="dialog" aria-modal="true" aria-label={current.title}>
       <div class="pm-head">
         <div class="pm-title">
           <p class="mono small"><span class="g">{current.index}</span> · {current.category} · {current.year}</p>
@@ -336,9 +361,9 @@
           <div class="carousel" role="group" aria-roledescription="carousel" aria-label="{current.title} screenshots"
             onpointerdown={swipeStart} onpointerup={swipeEnd}>
             {#key current.images[slide].src}
-              <img class="bg" src={current.images[slide].src} alt="" aria-hidden="true" />
-              <img class="main" class:ready={imgLoaded} src={current.images[slide].src} alt={current.images[slide].caption}
-                onload={() => (imgLoaded = true)} draggable="false" />
+              <img class="bg" src={sized(current.images[slide].src, 256)} alt="" aria-hidden="true" />
+              <img class="main" class:ready={imgLoaded} src={sized(current.images[slide].src, 1600)} alt={current.images[slide].caption}
+                onload={() => (imgLoaded = true)} onerror={(e) => fallback(e, current.images[slide].src)} draggable="false" />
             {/key}
             {#if !imgLoaded}
               <div class="sk-frame" aria-hidden="true" out:fade={{ duration: 300 }}>
@@ -368,7 +393,7 @@
           {#if n > 1}
             <div class="thumbs" bind:this={thumbsEl}>
               {#each current.images as im, k}
-                <button class="sk" class:on={k === slide} onclick={() => (slide = k)} aria-label="Show {im.caption}"><img src={im.src} alt="" loading="lazy" use:skel /></button>
+                <button class="sk" class:on={k === slide} onclick={() => (slide = k)} aria-label="Show {im.caption}"><img src={sized(im.src, 256)} alt="" loading="lazy" onerror={(e) => fallback(e, im.src)} use:skel /></button>
               {/each}
             </div>
           {/if}
@@ -393,39 +418,44 @@
       </div>
 
       <div class="pm-foot">
-        <a class="btn solid" href={current.url} target="_blank" rel="noreferrer">Visit live site ↗</a>
+        {#if current.url}<a class="btn solid" href={current.url} target="_blank" rel="noreferrer">Visit live site ↗</a>
+        {:else}<span class="priv mono">Private app, sign-in only</span>{/if}
         {#if current.play}<a class="btn" href={current.play} target="_blank" rel="noreferrer">Play now ▶</a>{/if}
         <button class="btn next" onclick={() => stepProject(1)}>Next: {projects[(pi + 1) % projects.length].title} →</button>
       </div>
-    </article>
+    </div>
   </div>
 {/if}
 
 {#if lightbox}
   <div class="overlay" transition:fade={{ duration: 220 }} role="presentation" onclick={(e) => e.target === e.currentTarget && (lightbox = null)}>
-    <figure class="lb" transition:scale={{ start: 0.94, duration: 320, easing: cubicOut }}>
+    <div use:dialog role="dialog" aria-modal="true" aria-label="Screenshot" class="lb" transition:scale={{ start: 0.94, duration: 320, easing: cubicOut }}>
       <button class="x" onclick={() => (lightbox = null)} aria-label="Close">✕</button>
-      <img src={lightbox.src} alt={lightbox.caption} />
-      <figcaption class="mono">{lightbox.project.title} · {lightbox.caption} <span>← → to browse</span></figcaption>
-    </figure>
+      {#key lightbox}<img src={sized(lightbox.src, 1600)} alt={lightbox.caption} onerror={(e) => fallback(e, e.currentTarget.dataset.src)} data-src={lightbox.src} />{/key}
+      <div class="lb-cap mono">{lightbox.project.title} · {lightbox.caption} <span>← → to browse</span></div>
+    </div>
   </div>
 {/if}
 
 <Cursor />
 <ScrollUI />
-<div class="kbd-chip glass mono"><kbd>←</kbd><kbd>→</kbd> browse · <kbd>Esc</kbd> close</div>
 
 <!-- CONTACT MODAL -->
 {#if contactOpen}
   <div class="overlay" transition:fade={{ duration: 220 }} role="presentation" onclick={(e) => e.target === e.currentTarget && (contactOpen = false)}>
-    <div class="modal contact glass" transition:fly={{ y: 40, duration: 420, easing: cubicOut }} role="dialog" aria-modal="true" aria-label="Contact">
+    <div use:dialog class="modal contact glass" transition:fly={{ y: 40, duration: 420, easing: cubicOut }} role="dialog" aria-modal="true" aria-label="Contact">
       <button class="x" onclick={() => (contactOpen = false)} aria-label="Close">✕</button>
       <div class="c-left">
         <p class="eyebrow">Direct inquiry</p>
         <h3 class="serif">Start a <em>conversation.</em></h3>
-        <p class="sub">Share your project idea, collaboration or opportunity. Your message opens in your email app, addressed to <span class="mono g">{profile.email}</span>.</p>
+        <p class="sub">Share your project idea, collaboration or opportunity.{#if hasEmail}{' '}Your message opens in your email app, addressed to <span class="mono g">{profile.email}</span>.{:else}{' '}The best way to reach me right now is here:{/if}</p>
         <p class="mono small">📍 {profile.location}</p>
       </div>
+      {#if !hasEmail}
+        <div class="reach">
+          {#each socials as s}<a href={s.href} target="_blank" rel="noreferrer"><Icon name={s.label} size={24} /><span class="serif">{s.label}</span><i>↗</i></a>{/each}
+        </div>
+      {:else}
       <form onsubmit={send}>
         <label>Your name *<input required bind:value={form.name} placeholder="Juan Dela Cruz" /></label>
         <label>Email *<input required type="email" bind:value={form.email} placeholder="you@email.com" /></label>
@@ -436,6 +466,7 @@
         <label>Message *<textarea required rows="4" maxlength="1200" bind:value={form.message} placeholder="Tell me about it…"></textarea></label>
         <button class="btn solid send" type="submit">Send inquiry ↗</button>
       </form>
+      {/if}
     </div>
   </div>
 {/if}
@@ -514,12 +545,17 @@
   .chip:hover { color: var(--text); }
   .chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
 
-  .bento { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-  .proj { text-align: left; border-radius: 1.3rem; border: 1px solid var(--line); background: var(--panel); overflow: hidden; transition: border-color .3s, transform .3s; }
-  .proj.wide { grid-column: span 2; }
+  .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1rem; }
+  .proj { grid-column: span var(--span); display: flex; flex-direction: column; text-align: left; border-radius: 1.3rem; border: 1px solid var(--line); background: var(--panel); overflow: hidden; transition: border-color .3s, transform .3s; }
   .proj:hover { border-color: #3dff8a66; transform: translateY(-4px); }
-  .thumb { position: relative; height: 240px; display: grid; place-items: center; overflow: hidden; border-bottom: 1px solid var(--line); }
-  .proj.wide .thumb { height: 320px; }
+  .thumb { position: relative; width: 100%; height: 320px; flex: none; display: grid; place-items: center; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .live.private i { background: #ffb547; box-shadow: 0 0 8px #ffb547; }
+  .priv { align-self: center; font-size: .72rem; color: var(--muted); }
+  .more { display: flex; justify-content: center; margin-top: 1.4rem; }
+  .reach { display: grid; gap: .7rem; align-content: center; }
+  .reach a { display: flex; align-items: center; gap: 1rem; padding: 1.2rem 1.3rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--panel-2); font-size: 1.6rem; transition: border-color .25s; }
+  .reach a:hover { border-color: var(--green); }
+  .reach i { margin-left: auto; font-style: normal; font-size: 1rem; color: var(--green-ink); }
   .big { font-size: clamp(2.5rem, 6vw, 4.5rem); font-style: italic; color: #fff; text-shadow: 0 0 40px #3dff8a55; transition: transform .6s; }
   .proj:hover .big { transform: scale(1.06); }
   .live { position: absolute; color: #fff; top: 1rem; right: 1rem; display: flex; align-items: center; gap: .4rem; font-size: .62rem; letter-spacing: .1em;
@@ -545,13 +581,6 @@
   .stat i { position: absolute; left: 1.4rem; bottom: 0; width: 2.5rem; height: 2px; background: var(--green); box-shadow: 0 0 10px var(--green); }
 
   .about { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: center; }
-  .badge { display: flex; flex-direction: column; align-items: center; animation: sway 6s ease-in-out infinite; transform-origin: top center; }
-  @keyframes sway { 50% { transform: rotate(-3deg); } }
-  .lanyard { width: 2px; height: 90px; background: linear-gradient(#0000, var(--green)); }
-  .id { width: 230px; padding: 1rem; border-radius: 1.2rem; text-align: center; }
-  .id img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: top; border-radius: .8rem; }
-  .id p { margin: .6rem 0 0; font-size: 1.3rem; }
-  .id p.small { font-size: .65rem; margin-top: .3rem; }
 
   footer { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 2rem 0 3rem; border-top: 1px solid var(--line); }
 
@@ -655,12 +684,11 @@
 
   .lb { position: relative; margin: 0; max-width: min(1100px, 94vw); animation: up .4s; }
   .lb img { width: 100%; max-height: 80vh; object-fit: contain; border-radius: 1rem; border: 1px solid var(--line); display: block; }
-  .lb figcaption { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-top: .7rem; }
+  .lb .lb-cap { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-top: .7rem; }
   .lb .x { top: -2.8rem; right: 0; }
 
-  .kbd-chip { position: fixed; left: 1rem; bottom: 1rem; z-index: 40; font-size: .62rem; color: var(--muted); padding: .4rem .7rem; border-radius: 999px; display: flex; align-items: center; gap: .3rem; }
-  @media (hover: none), (pointer: coarse) { .kbd-hint, .kbd-chip { display: none !important; } }
-  @media (max-width: 860px) { .kbd-chip { display: none; } h1 { white-space: normal; } .row-b { grid-template-columns: 1fr; padding-left: .4rem; } .meta-r { display: none; } .row-h { grid-template-columns: 2.2rem 1fr 2rem; } }
+  @media (hover: none), (pointer: coarse) { .kbd-hint, .lb .lb-cap span { display: none !important; } }
+  @media (max-width: 860px) { h1 { white-space: normal; } .row-b { grid-template-columns: 1fr; padding-left: .4rem; } .meta-r { display: none; } .row-h { grid-template-columns: 2.2rem 1fr 2rem; } }
 
   /* modals */
   .overlay { position: fixed; inset: 0; z-index: 80; background: var(--overlay); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 1rem; animation: fadeIn .3s; }
@@ -689,14 +717,14 @@
     .card-wrap { order: -1; }
     .card { width: min(270px, 72vw); }
     .bento { grid-template-columns: 1fr; }
-    .proj.wide { grid-column: auto; }
+    .proj { grid-column: auto; }
     .stats { grid-template-columns: 1fr 1fr; }
     .section { padding: 5rem 0 1rem; }
     .scroll { display: none; }
     .hero { min-height: auto; padding-bottom: 2rem; }
     .hero-grid { padding-top: 5.5rem; padding-bottom: 1rem; gap: 2rem; }
     .head { margin-bottom: 1.5rem; }
-    .thumb { height: 200px; } .proj.wide .thumb { height: 230px; }
+    .thumb { height: 220px; }
     .marquee.big { padding: 2rem 0 .5rem; }
   }
   @media (max-width: 560px) {

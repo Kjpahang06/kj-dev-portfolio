@@ -12,7 +12,9 @@ export const profile = {
   tagline:
     'Building interactive web experiences, browser games and clean, human-centered interfaces — one project at a time.',
   // TODO: put the email you want people to contact you at.
+  // Until this is a real address, the contact window points people to your socials instead.
   email: 'your.email@example.com',
+  // links left as '#' stay hidden on the site until you fill them in
   socials: [
     { label: 'GitHub', href: 'https://github.com/Kjpahang06' },
     { label: 'LinkedIn', href: '#' },
@@ -25,6 +27,7 @@ export const projects = [
     id: 'our-universe',
     index: '01',
     title: 'Our Universe',
+    group: 'Games',
     category: '3D Web Game',
     year: '2026',
     role: 'Developer & Designer',
@@ -48,9 +51,33 @@ export const projects = [
     accent: 'radial-gradient(circle at 30% 30%, #3dff8a55, transparent 55%), radial-gradient(circle at 75% 70%, #ffffff22, transparent 50%), #050a07'
   },
   {
-    id: 'listo',
+    id: 'twofold',
     index: '02',
+    title: 'Twofold',
+    group: 'Apps',
+    category: 'Messaging App',
+    year: '2026',
+    role: 'Developer & Designer',
+    summary:
+      'A private messaging app for exactly two people. Pair with a code and it locks to just the two of you: chat, calls, 24-hour Moments, shared memories and a new question every day.',
+    challenge:
+      'Make a chat app that feels personal instead of social: no strangers, no feed to keep up with, and something small to do together even on quiet days.',
+    solution:
+      'A pairing code closes the app to everyone else. Inside are voice notes, Live photos, view-once pictures, voice and video calls, countdowns, a shared bucket list, moods and nudges. It installs to the home screen like a native app, and has its own logo, stickers and two paper-bird mascots.',
+    stack: ['JavaScript', 'Supabase', 'PWA', 'UI/UX', 'Vercel'],
+    // Private app (sign-in only), so there is no public link. Add `url: '...'` to show one.
+    images: [
+      { src: '/projects/twofold-cover.webp', caption: 'Welcome screens' },
+      { src: '/projects/twofold-dark.webp', caption: 'The same screens in dark mode' },
+      { src: '/projects/twofold-join.webp', caption: 'Pairing with a code' }
+    ],
+    accent: 'radial-gradient(circle at 50% 45%, #0f5f4a, #07130f 62%)'
+  },
+  {
+    id: 'listo',
+    index: '03',
     title: 'Listo! Disaster Ready',
+    group: 'Games',
     category: '3D Educational Game',
     year: '2025',
     role: 'Team Strix Noctis',
@@ -76,8 +103,9 @@ export const projects = [
   },
   {
     id: 'dungeon-siege',
-    index: '03',
+    index: '04',
     title: 'Dungeon Siege',
+    group: 'Games',
     category: 'Browser Game',
     year: '2026',
     role: 'Game Developer · Pzytrix Studios',
@@ -103,7 +131,7 @@ export const projects = [
 export const stack = {
   'Front-end': ['HTML', 'CSS', 'JavaScript', 'Svelte', 'SvelteKit', 'Tailwind'],
   'Design': ['Figma', 'UI/UX', 'Canva', 'Prototyping'],
-  'Tools': ['Git', 'GitHub', 'Vercel', 'VS Code', 'Google Sites'],
+  'Tools': ['Git', 'GitHub', 'Vercel', 'Supabase', 'VS Code'],
   'Games': ['Unity', 'C#', '3D', 'Pixel art', 'Level design']
 };
 
@@ -137,12 +165,12 @@ export const expertise = [
 // logos shown in the scrolling row (see src/lib/icons.js)
 export const techIcons = [
   'Unity', 'C#', 'Svelte', 'JavaScript', 'TypeScript', 'HTML5', 'CSS', 'Tailwind', 'Three.js', 'Blender',
-  'Figma', 'Aseprite', 'Git', 'GitHub', 'Vercel', 'Vite', 'Node.js', 'itch.io'
+  'Figma', 'Aseprite', 'Git', 'GitHub', 'Vercel', 'Supabase', 'Vite', 'Node.js', 'itch.io'
 ];
 
 export const highlights = [
-  { value: '03', label: 'Featured projects', note: 'Web, game & team builds' },
-  { value: '12', label: 'Game levels', note: 'In Dungeon Siege' },
-  { value: '∞', label: 'Curiosity', note: 'Always learning something new' },
-  { value: '24/7', label: 'Building', note: 'Ideas → shipped' }
+  { value: String(projects.length).padStart(2, '0'), label: 'Featured projects', note: 'Three games and an app' },
+  { value: '18', label: 'Safety missions', note: 'In Listo! Disaster Ready' },
+  { value: '12', label: 'Levels of orcs', note: 'In Dungeon Siege' },
+  { value: '07', label: 'Places to unlock', note: 'In Our Universe' }
 ];

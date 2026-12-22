@@ -6,8 +6,12 @@
   let w = $derived(words[Math.min(words.length - 1, Math.floor(n / 26))]);
 
   onMount(() => {
+    // full intro once per visit; skip it on reloads and for reduced motion
+    let seen = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { seen ||= !!sessionStorage.getItem('intro'); sessionStorage.setItem('intro', '1'); } catch (e) {}
+    if (seen) { done = true; return; }
     const start = performance.now();
-    const dur = 1900;
+    const dur = 1500;
     let raf;
     const tick = (t) => {
       const p = Math.min(1, (t - start) / dur);

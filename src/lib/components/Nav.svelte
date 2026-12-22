@@ -41,12 +41,12 @@
     {#if theme === 'dark'}☾ DARK{:else}☀ LIGHT{/if}
   </button>
   <button class="hi" use:magnetic onclick={onContact}>Say hi ↗</button>
-  <button class="burger" aria-label="Menu" onclick={() => (open = !open)}>☰</button>
+  <button class="burger" aria-label="Menu" aria-expanded={open} onclick={() => (open = !open)}>☰</button>
 </nav>
 
 <style>
   nav { position: fixed; top: 1rem; left: 50%; transform: translateX(-50%); z-index: 50; transition: transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .4s, background-color .4s;
-    animation: navIn .9s cubic-bezier(.2,.7,.2,1) 2.2s both; display: flex; align-items: center; gap: .35rem; padding: .35rem; border-radius: 999px; }
+    animation: navIn .9s cubic-bezier(.2,.7,.2,1) .4s both; display: flex; align-items: center; gap: .35rem; padding: .35rem; border-radius: 999px; }
   nav.hidden { transform: translate(-50%, -140%); }
   nav.scrolled { box-shadow: 0 12px 40px -18px var(--shadow); }
   @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }

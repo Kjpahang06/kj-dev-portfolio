@@ -76,8 +76,25 @@ export function skel(node) {
   const done = () => box?.classList.add('loaded');
   const reset = () => box?.classList.remove('loaded');
   reset();
-  if (node.complete && node.naturalWidth) done();
   node.addEventListener('load', done);
   node.addEventListener('error', done);
+  // finished before the page became interactive? replay the result
+  if (node.complete && node.currentSrc) node.naturalWidth ? done() : node.dispatchEvent(new Event('error'));
   return { destroy() { node.removeEventListener('load', done); node.removeEventListener('error', done); } };
+}
+
+/** Dialogs: move focus inside, keep Tab inside, and give focus back on close. */
+export function dialog(node) {
+  const before = document.activeElement;
+  node.tabIndex = -1;
+  node.focus({ preventScroll: true });
+  const onKey = (e) => {
+    if (e.key !== 'Tab') return;
+    const els = [...node.querySelectorAll('a[href], button, input, textarea')].filter((x) => x.offsetParent);
+    const first = els[0], last = els[els.length - 1], at = document.activeElement;
+    if (e.shiftKey && (at === first || at === node)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+  };
+  node.addEventListener('keydown', onKey);
+  return { destroy() { node.removeEventListener('keydown', onKey); before?.focus?.({ preventScroll: true }); } };
 }

@@ -3,7 +3,7 @@
 Black, white & green personal portfolio built with **SvelteKit** (Svelte 5, static build).
 
 Features: animated preloader, floating pill navigation, green code-rain hero, 3D-tilt portrait card,
-project case-study modals (Our Universe, Listo, Dungeon Siege), tech-stack tabs, highlights, and a contact form.
+project case-study modals (Our Universe, Twofold, Listo, Dungeon Siege), tech-stack tabs, highlights, and a contact form.
 
 ## Run locally
 

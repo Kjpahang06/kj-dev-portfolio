@@ -1,0 +1,12 @@
+{
+  "images": {
+    "sizes": [256, 828, 1600],
+    "formats": ["image/webp"],
+    "minimumCacheTTL": 86400,
+    "remotePatterns": [
+      { "protocol": "https", "hostname": "our-universe-world.vercel.app" },
+      { "protocol": "https", "hostname": "listo-website-testing.vercel.app" },
+      { "protocol": "https", "hostname": "dungeon-siege.vercel.app" }
+    ]
+  }
+}
