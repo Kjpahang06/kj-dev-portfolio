@@ -1,6 +1,6 @@
 <script>
-  import { onMount } from 'svelte';
-  import { magnetic } from '$lib/motion.js';
+  import { onMount, flushSync } from 'svelte';
+  import { magnetic, pill } from '$lib/motion.js';
   let { onContact } = $props();
   const links = [['home', 'Home'], ['work', 'Work'], ['stack', 'Tech Stack'], ['expertise', 'Expertise'], ['highlights', 'Highlights'], ['gallery', 'Gallery'], ['about', 'About']];
   let active = $state('home');
@@ -8,10 +8,22 @@
   let hidden = $state(false);
   let scrolled = $state(false);
   let theme = $state('dark');
-  function toggleTheme() {
+  function setTheme() {
     theme = theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('theme', theme); } catch (e) {}
+    flushSync();
+  }
+  function toggleTheme(e) {
+    const root = document.documentElement;
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return setTheme();
+    const b = e.currentTarget.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add('theming');
+    const vt = document.startViewTransition(setTheme);
+    vt.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+    vt.finished.finally(() => root.classList.remove('theming'));
   }
   onMount(() => {
     theme = document.documentElement.dataset.theme || 'dark';
@@ -32,7 +44,7 @@
 
 <nav class="glass" class:hidden class:scrolled>
   <a href="#home" class="logo serif" aria-label="Home">K</a>
-  <ul class:open>
+  <ul class:open use:pill={'.active'}>
     {#each links as [id, label]}
       <li><a href="#{id}" class:active={active === id} onclick={() => (open = false)}>{label}</a></li>
     {/each}
@@ -60,7 +72,8 @@
   ul { display: flex; list-style: none; gap: .1rem; margin: 0; padding: 0; }
   ul a { display: block; white-space: nowrap; padding: .45rem .75rem; border-radius: 999px; font-size: .8rem; color: var(--muted); transition: .25s; }
   ul a:hover { color: var(--text); }
-  ul a.active { color: var(--text); background: var(--hover); }
+  ul a.active { color: var(--text); }
+  ul > :global(.pill-bg) { background: var(--hover); }
   .theme { font-size: .62rem; letter-spacing: .15em; padding: .45rem .75rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
   .theme:hover { color: var(--green-ink); border-color: var(--green); }
   .status { display: flex; align-items: center; gap: .4rem; font-size: .62rem; letter-spacing: .15em; padding: .45rem .7rem; border-radius: 999px;

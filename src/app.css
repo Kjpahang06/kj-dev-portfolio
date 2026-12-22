@@ -29,7 +29,8 @@ button { font: inherit; padding: 0; background: none; border: 0; cursor: pointer
 .btn:hover { border-color: var(--green); color: var(--green); }
 .btn.solid { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 500; }
 .btn.solid:hover { background: var(--green); border-color: var(--green); color: #000; }
-.reveal { opacity: 0; transform: translateY(32px); filter: blur(6px);
+.reveal { opacity: 0; transform: translateY(32px); filter: blur(6px); }
+.reveal.reveal:not(.done) {
   transition: opacity .9s ease var(--rd, 0ms), transform 1s cubic-bezier(.2,.7,.2,1) var(--rd, 0ms), filter .9s ease var(--rd, 0ms); }
 .reveal.in { opacity: 1; transform: none; filter: none; }
 @media (hover: hover) and (pointer: fine) { body, a, button { cursor: none; } input, textarea { cursor: text; } }
@@ -48,3 +49,29 @@ button { font: inherit; padding: 0; background: none; border: 0; cursor: pointer
 @keyframes skShim { from { background-position: 120% 0, 0 0; } to { background-position: -120% 0, 0 0; } }
 @keyframes skIn { from { opacity: 0; filter: blur(8px); } }
 @media (prefers-reduced-motion: reduce) { .sk::before, .sk-bar { animation: none; } .sk.loaded > img { animation: none; } }
+
+/* headings: words rise out of a mask */
+.w { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .06em .1em .16em 0; margin: -.06em -.1em -.16em 0; }
+.w > span { display: inline-block; transform: translateY(115%) rotate(5deg); transform-origin: 0 100%; transition: transform .95s cubic-bezier(.2,.8,.2,1) calc(120ms + var(--w) * 70ms); }
+.reveal.in .w > span { transform: none; }
+
+/* sliding highlight behind the active button */
+.pilled { position: relative; }
+.pilled > .pill-bg { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 999px; background: var(--text); pointer-events: none; opacity: 0;
+  transition: transform .5s cubic-bezier(.3,1.25,.4,1), width .4s cubic-bezier(.2,.7,.2,1), height .3s; }
+.pilled > :not(.pill-bg) { position: relative; z-index: 1; }
+.pilled .chip.on { background: none; border-color: transparent; }
+
+/* scroll-linked drift (browsers without scroll timelines just stay still) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .thumb.sk.loaded > .shot { animation: skIn .6s cubic-bezier(.2,.7,.2,1) backwards, shotDrift linear both; animation-timeline: auto, view(); }
+    .hero-text { animation: heroAway linear both; animation-timeline: view(); animation-range: exit 0% exit 85%; }
+  }
+}
+@keyframes shotDrift { from { scale: 1.12; translate: 0 -5%; } to { scale: 1.12; translate: 0 5%; } }
+@keyframes heroAway { to { opacity: 0; translate: 0 90px; } }
+
+/* light/dark switch opens as a circle from the button */
+.theming, .theming * { transition: none !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

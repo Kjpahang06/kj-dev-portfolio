@@ -79,7 +79,7 @@ export const projects = [
     title: 'Listo! Disaster Ready',
     group: 'Games',
     category: '3D Educational Game',
-    year: '2025',
+    year: '2026',
     role: 'Team Strix Noctis',
     summary:
       'A cozy first-person 3D game that teaches Filipino kids what to do in fires, earthquakes, typhoons, floods, landslides and volcanic eruptions, with firefighter Kuya Listo at their side.',

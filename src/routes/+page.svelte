@@ -7,9 +7,10 @@
   import Icon from '$lib/components/Icon.svelte';
   import Cursor from '$lib/components/Cursor.svelte';
   import ScrollUI from '$lib/components/ScrollUI.svelte';
-  import { reveal, magnetic, countUp, tilt as tiltAction, skel, dialog } from '$lib/motion.js';
+  import { reveal, magnetic, countUp, tilt as tiltAction, skel, dialog, words, pill, rush, growFrom } from '$lib/motion.js';
   import { sized, fallback } from '$lib/img.js';
-  import { fade, fly, scale, slide as slideT } from 'svelte/transition';
+  import { fade, fly, slide as slideT } from 'svelte/transition';
+  import { flip } from 'svelte/animate';
   import { cubicOut } from 'svelte/easing';
   import { profile, projects, stack, highlights, expertise, techIcons } from '$lib/data.js';
 
@@ -25,11 +26,17 @@
   const socials = profile.socials.filter((s) => s.href !== '#');
   const hasEmail = !profile.email.endsWith('@example.com');
   const article = (w) => (/^(IT|[aeio])/.test(w) ? 'An' : 'A');
+  // where popups grow from (and shrink back to)
+  let lastId, lastSrc;
+  const cardEl = () => document.querySelector(`[data-p="${lastId}"]`);
+  const tileEl = () => document.querySelector(`.g-item[data-src="${lastSrc}"]`);
+  let dir = $state(1); // carousel direction
   function openProject(p) { current = p; slide = 0; }
 
   let loaded = $state(false);
   let current = $state(null); // open project
   let contactOpen = $state(false);
+  $effect.pre(() => { if (current) lastId = current.id; if (lightbox) lastSrc = lightbox.src; });
   let filter = $state('All');
   let stackTab = $state(Object.keys(stack)[0]);
 
@@ -81,7 +88,7 @@
   }
 
   // project modal helpers
-  function step(d) { const n = current.images.length; slide = (slide + d + n) % n; }
+  function step(d) { const n = current.images.length; dir = d; slide = (slide + d + n) % n; }
   function stepProject(d) {
     const i = projects.findIndex((q) => q.id === current.id);
     openProject(projects[(i + d + projects.length) % projects.length]);
@@ -89,14 +96,17 @@
   }
   let modalBody = $state(null);
   let thumbsEl = $state(null);
-  let imgLoaded = $state(false);
+  let seen = $state({}); // screenshots that have finished loading, by address
+  let imgLoaded = $derived(!!current && !!seen[current.images[slide]?.src]);
   let swipeX = 0;
   function swipeStart(e) { swipeX = e.clientX; }
   function swipeEnd(e) { const dx = e.clientX - swipeX; if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); }
-  // keep the active thumb in view, reset the loader per slide
+  // keep the active thumb in view, and preload what's next
   $effect(() => {
     slide; current;
-    imgLoaded = false;
+    // have the neighbours ready so the next slide appears at once
+    const n = current?.images.length;
+    if (n > 1) [1, n - 1].forEach((d) => { new Image().src = sized(current.images[(slide + d) % n].src, 1600); });
     const t = thumbsEl?.children[slide];
     if (t) thumbsEl.scrollTo({ left: t.offsetLeft - (thumbsEl.clientWidth - t.clientWidth) / 2, behavior: 'smooth' });
   });
@@ -170,7 +180,7 @@
 
 <!-- MARQUEE -->
 <div class="marquee" aria-hidden="true">
-  <div class="track serif">
+  <div class="track serif" use:rush>
     {#each Array(2) as _}
       <span>Web Development <b>✦</b> UI/UX Design <b>✦</b> Browser Games <b>✦</b> Interactive Experiences <b>✦</b>&nbsp;</span>
     {/each}
@@ -182,10 +192,10 @@
   <div class="head" use:reveal>
     <div>
       <p class="eyebrow"><b>01</b> / Selected work</p>
-      <h2 class="serif">Featured <em>case studies</em></h2>
+      <h2 class="serif" use:words>Featured <em>case studies</em></h2>
       <p class="sub">Click a project to open its case study<span class="kbd-hint">. Use <kbd>←</kbd> <kbd>→</kbd> to browse and <kbd>Esc</kbd> to close</span>.</p>
     </div>
-    <div class="chips">
+    <div class="chips" use:pill>
       {#each categories as c}
         <button class="chip" class:on={filter === c} onclick={() => (filter = c)}>{c}</button>
       {/each}
@@ -194,7 +204,7 @@
 
   <div class="bento">
     {#each shown as p, i (p.id)}
-      <button class="proj" style="--span:{span(i, shown.length)}" onclick={() => openProject(p)} use:reveal={{ delay: (i % 2) * 120 }} use:tiltAction>
+      <button class="proj" data-p={p.id} animate:flip={{ duration: 550, easing: cubicOut }} style="--span:{span(i, shown.length)}" onclick={() => openProject(p)} use:reveal={{ delay: (i % 2) * 120 }} use:tiltAction>
         <div class="thumb" class:sk={p.images.length} style="background:{p.accent}">
           <span class="big serif">{p.title}</span>
           {#if p.images.length}<img class="shot" src={sized(p.images[0].src, 1600)} alt="{p.title} screenshot" loading="lazy" onerror={(e) => fallback(e, p.images[0].src)} use:skel />{/if}
@@ -216,7 +226,7 @@
 <section id="stack" class="wrap section">
   <div use:reveal>
     <p class="eyebrow"><b>02</b> / Tech stack & ecosystem</p>
-    <h2 class="serif">Tools & <em>technologies</em> I build with</h2>
+    <h2 class="serif" use:words>Tools & <em>technologies</em> I build with</h2>
   </div>
   <div class="icons" aria-label="Technologies">
     <div class="itrack">
@@ -225,7 +235,7 @@
       {/each}
     </div>
   </div>
-  <div class="chips" use:reveal>
+  <div class="chips" use:reveal use:pill>
     {#each Object.keys(stack) as k}
       <button class="chip" class:on={stackTab === k} onclick={() => (stackTab = k)}>{k}</button>
     {/each}
@@ -248,7 +258,7 @@
   <div class="head" use:reveal>
     <div>
       <p class="eyebrow"><b>03</b> / Expertise</p>
-      <h2 class="serif">How I bring ideas <em>to life</em></h2>
+      <h2 class="serif" use:words>How I bring ideas <em>to life</em></h2>
     </div>
     <button class="btn" use:magnetic onclick={() => (contactOpen = true)}>Discuss a project ↗</button>
   </div>
@@ -259,7 +269,7 @@
           <span class="mono small">{String(i + 1).padStart(2, '0')}</span>
           <span class="serif rt">{x.title} <em>{x.em}</em></span>
           <span class="mono small meta-r">{x.meta}</span>
-          <span class="pm">{openExp === i ? '−' : '+'}</span>
+          <span class="pm" aria-hidden="true">+</span>
         </button>
         {#if openExp === i}
           <div class="row-b" transition:slideT={{ duration: 380, easing: cubicOut }}>
@@ -291,12 +301,12 @@
 <section id="gallery" class="wrap section">
   <div use:reveal>
     <p class="eyebrow"><b>05</b> / Gallery</p>
-    <h2 class="serif">Inside the <em>worlds</em> I built</h2>
+    <h2 class="serif" use:words>Inside the <em>worlds</em> I built</h2>
     <p class="sub">Screenshots from my projects. Click one to view it larger.</p>
   </div>
   <div class="gallery">
     {#each allShots ? shots : shots.slice(0, FIRST) as s, i (s.src)}
-      <button class="g-item sk" onclick={() => (lightbox = s)} use:reveal={{ delay: (i % 3) * 90 }}>
+      <button class="g-item sk" data-src={s.src} onclick={() => (lightbox = s)} use:reveal={{ delay: (i % 3) * 90 }}>
         <img src={sized(s.src, 828)} alt={s.caption} loading="lazy" onerror={(e) => fallback(e, s.src)} use:skel />
         <span class="mono g-cap">{s.project.title} · {s.caption}</span>
       </button>
@@ -311,7 +321,7 @@
 <section id="about" class="wrap section about">
   <div use:reveal>
     <p class="eyebrow"><b>06</b> / About</p>
-    <h2 class="serif">Crafting experiences<br />with <em>clarity & motion</em></h2>
+    <h2 class="serif" use:words>Crafting experiences<br />with <em>clarity & motion</em></h2>
     <p class="sub">
       I'm {profile.name}, a developer from the {profile.location} who loves turning ideas into things people can click,
       play and explore. I've made a cozy 3D game for couples, a private messaging app for two, a pixel-art horde survival game and a disaster-safety game for kids. I care about the details:
@@ -327,7 +337,7 @@
 
 <!-- BIG MARQUEE + FOOTER -->
 <div class="marquee big" aria-hidden="true">
-  <div class="track serif">
+  <div class="track serif" use:rush>
     {#each Array(2) as _}<span>BUILDING THE FUTURE <b>•</b> BUILDING THE FUTURE <b>•</b>&nbsp;</span>{/each}
   </div>
 </div>
@@ -342,7 +352,7 @@
   {@const n = current.images.length}
   {@const pi = projects.findIndex((q) => q.id === current.id)}
   <div class="overlay" transition:fade={{ duration: 220 }} role="presentation" onclick={(e) => e.target === e.currentTarget && (current = null)}>
-    <div use:dialog class="modal pmod glass" transition:fly={{ y: 40, duration: 420, easing: cubicOut }} role="dialog" aria-modal="true" aria-label={current.title}>
+    <div use:dialog class="modal pmod glass" transition:growFrom={{ from: cardEl }} role="dialog" aria-modal="true" aria-label={current.title}>
       <div class="pm-head">
         <div class="pm-title">
           <p class="mono small"><span class="g">{current.index}</span> · {current.category} · {current.year}</p>
@@ -361,12 +371,14 @@
           <div class="carousel" role="group" aria-roledescription="carousel" aria-label="{current.title} screenshots"
             onpointerdown={swipeStart} onpointerup={swipeEnd}>
             {#key current.images[slide].src}
+              <div class="slide" in:fly={{ x: `${dir * 28}%`, opacity: 0, duration: 520, easing: cubicOut }} out:fly={{ x: `${dir * -28}%`, opacity: 0, duration: 420, easing: cubicOut }}>
               <img class="bg" src={sized(current.images[slide].src, 256)} alt="" aria-hidden="true" />
-              <img class="main" class:ready={imgLoaded} src={sized(current.images[slide].src, 1600)} alt={current.images[slide].caption}
-                onload={() => (imgLoaded = true)} onerror={(e) => fallback(e, current.images[slide].src)} draggable="false" />
+              <img class="main" class:ready={seen[current.images[slide].src]} src={sized(current.images[slide].src, 1600)} alt={current.images[slide].caption}
+                data-src={current.images[slide].src} onload={(e) => (seen[e.currentTarget.dataset.src] = true)} onerror={(e) => fallback(e, current.images[slide].src)} draggable="false" />
+              </div>
             {/key}
             {#if !imgLoaded}
-              <div class="sk-frame" aria-hidden="true" out:fade={{ duration: 300 }}>
+              <div class="sk-frame" aria-hidden="true" in:fade={{ delay: 180, duration: 150 }} out:fade={{ duration: 300 }}>
                 <span class="sk-bar f-nav"></span>
                 <div class="f-copy">
                   <span class="sk-bar f-tag"></span>
@@ -393,7 +405,7 @@
           {#if n > 1}
             <div class="thumbs" bind:this={thumbsEl}>
               {#each current.images as im, k}
-                <button class="sk" class:on={k === slide} onclick={() => (slide = k)} aria-label="Show {im.caption}"><img src={sized(im.src, 256)} alt="" loading="lazy" onerror={(e) => fallback(e, im.src)} use:skel /></button>
+                <button class="sk" class:on={k === slide} onclick={() => { dir = k > slide ? 1 : -1; slide = k; }} aria-label="Show {im.caption}"><img src={sized(im.src, 256)} alt="" loading="lazy" onerror={(e) => fallback(e, im.src)} use:skel /></button>
               {/each}
             </div>
           {/if}
@@ -429,7 +441,7 @@
 
 {#if lightbox}
   <div class="overlay" transition:fade={{ duration: 220 }} role="presentation" onclick={(e) => e.target === e.currentTarget && (lightbox = null)}>
-    <div use:dialog role="dialog" aria-modal="true" aria-label="Screenshot" class="lb" transition:scale={{ start: 0.94, duration: 320, easing: cubicOut }}>
+    <div use:dialog role="dialog" aria-modal="true" aria-label="Screenshot" class="lb" transition:growFrom={{ from: tileEl }}>
       <button class="x" onclick={() => (lightbox = null)} aria-label="Close">✕</button>
       {#key lightbox}<img src={sized(lightbox.src, 1600)} alt={lightbox.caption} onerror={(e) => fallback(e, e.currentTarget.dataset.src)} data-src={lightbox.src} />{/key}
       <div class="lb-cap mono">{lightbox.project.title} · {lightbox.caption} <span>← → to browse</span></div>
@@ -547,6 +559,10 @@
 
   .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1rem; }
   .proj { grid-column: span var(--span); display: flex; flex-direction: column; text-align: left; border-radius: 1.3rem; border: 1px solid var(--line); background: var(--panel); overflow: hidden; transition: border-color .3s, transform .3s; }
+  .proj { position: relative; }
+  .proj::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s;
+    background: radial-gradient(420px circle at calc(50% + var(--px, 0) * 100%) calc(50% + var(--py, 0) * 100%), var(--glow), transparent 70%); }
+  .proj:hover::after { opacity: .55; }
   .proj:hover { border-color: #3dff8a66; transform: translateY(-4px); }
   .thumb { position: relative; width: 100%; height: 320px; flex: none; display: grid; place-items: center; overflow: hidden; border-bottom: 1px solid var(--line); }
   .live.private i { background: #ffb547; box-shadow: 0 0 8px #ffb547; }
@@ -578,7 +594,8 @@
   .stat { position: relative; display: flex; flex-direction: column; gap: .4rem; padding: 1.4rem; border-radius: 1rem; border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
   .num { font-size: 3.6rem; font-style: italic; line-height: 1; }
   .lbl { font-weight: 500; }
-  .stat i { position: absolute; left: 1.4rem; bottom: 0; width: 2.5rem; height: 2px; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .stat i { position: absolute; left: 1.4rem; bottom: 0; width: 2.5rem; height: 2px; background: var(--green); box-shadow: 0 0 10px var(--green); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1s cubic-bezier(.2,.7,.2,1) .5s; }
+  .stat:global(.in) i { transform: none; }
 
   .about { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: center; }
 
@@ -609,6 +626,7 @@
 
   .carousel { position: relative; border-radius: 1rem; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 16/9; max-height: 52vh; width: 100%; background: #050505; touch-action: pan-y; user-select: none; }
   .carousel .bg { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(28px) brightness(.55) saturate(1.2); }
+  .slide { position: absolute; inset: 0; }
   .carousel .main { position: relative; width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0; transform: scale(.985); transition: opacity .45s, transform .6s cubic-bezier(.2,.7,.2,1); }
   .carousel .main.ready { opacity: 1; transform: none; }
   .sk-frame { position: absolute; inset: 0; z-index: 1; background: var(--panel); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 6% 5%; padding: 4% 5%; }
@@ -666,8 +684,9 @@
   .row.open .rt, .row-h:hover .rt { color: var(--text); }
   .row.open { background: linear-gradient(90deg, #3dff8a0d, transparent 60%); }
   .meta-r { text-align: right; }
-  .pm { font-size: 1.4rem; color: var(--green); text-align: center; }
-  .row-b { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; padding: 0 .4rem 1.8rem 4rem; animation: pop .4s both; }
+  .pm { font-size: 1.4rem; color: var(--green); text-align: center; transition: transform .45s cubic-bezier(.3,1.25,.4,1); }
+  .row.open .pm { transform: rotate(135deg); }
+  .row-b { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; padding: 0 .4rem 1.8rem 4rem; }
   .row-b p { color: var(--soft); line-height: 1.65; margin: 0; }
   .row-b ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
   .row-b li { font-size: .88rem; color: var(--soft); padding-left: 1.1rem; position: relative; }
@@ -682,7 +701,7 @@
   .g-cap { position: absolute; color: #fff; left: .7rem; bottom: .7rem; font-size: .62rem; padding: .3rem .6rem; border-radius: 999px; background: #000c; border: 1px solid var(--line); opacity: 0; transition: .3s; }
   .g-item:hover .g-cap { opacity: 1; }
 
-  .lb { position: relative; margin: 0; max-width: min(1100px, 94vw); animation: up .4s; }
+  .lb { position: relative; margin: 0; max-width: min(1100px, 94vw); }
   .lb img { width: 100%; max-height: 80vh; object-fit: contain; border-radius: 1rem; border: 1px solid var(--line); display: block; }
   .lb .lb-cap { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-top: .7rem; }
   .lb .x { top: -2.8rem; right: 0; }
@@ -691,10 +710,8 @@
   @media (max-width: 860px) { h1 { white-space: normal; } .row-b { grid-template-columns: 1fr; padding-left: .4rem; } .meta-r { display: none; } .row-h { grid-template-columns: 2.2rem 1fr 2rem; } }
 
   /* modals */
-  .overlay { position: fixed; inset: 0; z-index: 80; background: var(--overlay); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 1rem; animation: fadeIn .3s; }
-  @keyframes fadeIn { from { opacity: 0; } }
-  .modal { position: relative; width: min(760px, 100%); max-height: 90vh; overflow: auto; border-radius: 1.4rem; padding: 2rem; background: var(--modal); animation: up .4s cubic-bezier(.2,.7,.2,1); }
-  @keyframes up { from { transform: translateY(30px); opacity: 0; } }
+  .overlay { position: fixed; inset: 0; z-index: 80; background: var(--overlay); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 1rem; }
+  .modal { position: relative; width: min(760px, 100%); max-height: 90vh; overflow: auto; border-radius: 1.4rem; padding: 2rem; background: var(--modal); }
   .modal h3 { font-size: 2.6rem; margin: .3rem 0; font-style: italic; }
   .x { position: absolute; top: 1rem; right: 1rem; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); }
   .x:hover { color: var(--green); border-color: var(--green); }
