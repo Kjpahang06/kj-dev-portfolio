@@ -421,18 +421,30 @@
           <div><dt>Year</dt><dd>{current.year}</dd></div>
         </dl>
 
+        {#if current.stats}
+          <ul class="pm-stats" style="--n:{current.stats.length}">
+            {#each current.stats as st}<li><b class="serif">{st.value}</b><span>{st.label}</span></li>{/each}
+          </ul>
+        {/if}
+
         <div class="m-cols">
           <div class="m-card"><p class="eyebrow">01 · The challenge</p><p>{current.challenge}</p></div>
           <div class="m-card"><p class="eyebrow">02 · The solution</p><p>{current.solution}</p></div>
         </div>
+        {#if current.result}<div class="m-card pm-result"><p class="eyebrow">03 · The result</p><p>{current.result}</p></div>{/if}
+        {#if current.features}
+          <p class="eyebrow">What’s inside</p>
+          <ul class="pm-feats">{#each current.features as f}<li>{f}</li>{/each}</ul>
+        {/if}
         <p class="eyebrow">Built with</p>
         <div class="tags pm-tags">{#each current.stack as s}<span><Icon name={s} size={13} /> {s}</span>{/each}</div>
       </div>
 
       <div class="pm-foot">
-        {#if current.url}<a class="btn solid" href={current.url} target="_blank" rel="noreferrer">Visit live site ↗</a>
+        {#if current.url}<a class="btn solid" href={current.url} target="_blank" rel="noreferrer">Live site ↗</a>
         {:else}<span class="priv mono">Private app, sign-in only</span>{/if}
-        {#if current.play}<a class="btn" href={current.play} target="_blank" rel="noreferrer">Play now ▶</a>{/if}
+        {#if current.play}<a class="btn" href={current.play} target="_blank" rel="noreferrer">Play ▶</a>{/if}
+        {#if current.video}<a class="btn" href={current.video} target="_blank" rel="noreferrer">Trailer ↗</a>{/if}
         <button class="btn next" onclick={() => stepProject(1)}>Next: {projects[(pi + 1) % projects.length].title} →</button>
       </div>
     </div>
@@ -659,6 +671,16 @@
   .facts dt { font-family: 'JetBrains Mono', monospace; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .facts dd { margin: .3rem 0 0; font-size: .9rem; }
   .m-card { border: 1px solid var(--line); border-radius: .9rem; padding: 1.1rem 1.2rem; background: var(--panel-2); }
+  .pm-stats { list-style: none; padding: 0; margin: 0 0 1.2rem; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: .6rem; }
+  .pm-stats li { border: 1px solid var(--line); border-radius: .9rem; padding: .9rem 1rem; background: var(--panel-2); }
+  .pm-stats b { display: block; font-size: 1.9rem; font-weight: 400; line-height: 1.1; color: color-mix(in srgb, var(--green) 72%, var(--text)); }
+  .pm-stats span { font-size: .8rem; color: var(--muted); }
+  .pm-result p:last-child { line-height: 1.6; font-size: .95rem; }
+  .pm-foot .btn { white-space: nowrap; }
+  .pm-result { margin: 0 0 1.4rem; border-color: var(--green); }
+  .pm-feats { list-style: none; padding: 0; margin: .7rem 0 1.4rem; display: grid; grid-template-columns: 1fr 1fr; gap: .55rem 1.6rem; }
+  .pm-feats li { position: relative; padding-left: 1.2rem; font-size: .92rem; line-height: 1.5; color: var(--soft); }
+  .pm-feats li::before { content: ''; position: absolute; left: 0; top: .55em; width: .45rem; height: .45rem; border-radius: 50%; background: var(--green); }
   .pm-tags span { display: inline-flex; align-items: center; gap: .35rem; }
 
   .icons { overflow: hidden; margin: 2.2rem 0 1.4rem; padding: 1.4rem 0; border-block: 1px solid var(--line);
@@ -759,6 +781,9 @@
     .socials { flex-wrap: wrap; gap: .9rem 1.2rem; }
     .modal { padding: 1.4rem 1.1rem; border-radius: 1.1rem; max-height: 92vh; }
     .modal.pmod { padding: 0; }
+    .pm-stats { grid-template-columns: 1fr 1fr; }
+    .pm-stats li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .pm-feats { grid-template-columns: 1fr; }
     .f-copy { gap: .4rem; } .f-h1, .f-h2 { height: 1.1rem; } .f-l.s, .f-tag { display: none; } .f-btn { width: 3.6rem; height: 1.3rem; } .f-btns { margin-top: .2rem; }
     .pm-head { padding: .9rem .8rem .8rem 1.1rem; }
     .pm-head h3 { font-size: 1.6rem; }

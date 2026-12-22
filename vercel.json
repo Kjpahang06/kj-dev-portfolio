@@ -5,7 +5,7 @@
     "minimumCacheTTL": 86400,
     "remotePatterns": [
       { "protocol": "https", "hostname": "our-universe-world.vercel.app" },
-      { "protocol": "https", "hostname": "listo-website-testing.vercel.app" },
+      { "protocol": "https", "hostname": "listo-disaster-ready.vercel.app" },
       { "protocol": "https", "hostname": "dungeon-siege.vercel.app" }
     ]
   }

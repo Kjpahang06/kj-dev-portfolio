@@ -36,8 +36,22 @@ export const projects = [
     challenge:
       'Make a game two people can share from their own phones, with nothing to install, that keeps growing the more they play.',
     solution:
-      'Seven places to unlock, each with its own song, plus 42 decorations, character customization, in-game chat, sealed letters, a private diary and seven color themes. It has its own SvelteKit landing page.',
-    stack: ['SvelteKit', '3D', 'Game Design', 'Vercel'],
+      'Everything is made in code: the low-poly art is built from simple shapes and the music is played live by the browser, so there are no models or audio files to download. Two players join with an invite code and see each other move in real time.',
+    stats: [
+      { value: '7', label: 'places to unlock' },
+      { value: '42', label: 'decorations' },
+      { value: '7', label: 'color themes' },
+      { value: '0', label: 'model or audio files' }
+    ],
+    features: [
+      'Live two-player rooms: walk, decorate and chat together from different phones',
+      'Letters you can send now or seal until a birthday or anniversary',
+      'Private diary and letters, encrypted in the browser',
+      'Each place has its own song, weather and ambient sounds',
+      'Collect treasures and spend stars on furniture and new places',
+      'A 3D landing page that reuses the game’s own characters and rooms'
+    ],
+    stack: ['Three.js', 'SvelteKit', 'Supabase', 'GSAP', 'Vercel'],
     url: 'https://our-universe-world.vercel.app/',
     play: 'https://our-universe-3d.vercel.app',
     images: [
@@ -63,9 +77,22 @@ export const projects = [
     challenge:
       'Make a chat app that feels personal instead of social: no strangers, no feed to keep up with, and something small to do together even on quiet days.',
     solution:
-      'A pairing code closes the app to everyone else. Inside are voice notes, Live photos, view-once pictures, voice and video calls, countdowns, a shared bucket list, moods and nudges. It installs to the home screen like a native app, and has its own logo, stickers and two paper-bird mascots.',
+      'A pairing code closes the app to everyone else, and the home screen is built around the two of you instead of a feed. It installs to the home screen like a native app, and has its own logo, stickers and two paper-bird mascots.',
+    stats: [
+      { value: '2', label: 'people, never more' },
+      { value: '24h', label: 'Moments, then gone' },
+      { value: '1', label: 'new question a day' }
+    ],
+    features: [
+      'Chat with voice notes, Live photos and view-once pictures',
+      'Voice and video calls',
+      'Countdowns and a shared bucket list',
+      'Moods and nudges for quiet days',
+      'Light and dark mode',
+      'Installs on the home screen, no app store needed'
+    ],
     stack: ['JavaScript', 'Supabase', 'PWA', 'UI/UX', 'Vercel'],
-    // Private app (sign-in only), so there is no public link. Add `url: '...'` to show one.
+    url: 'https://twofold-us.vercel.app/',
     images: [
       { src: '/projects/twofold-cover.webp', caption: 'Welcome screens' },
       { src: '/projects/twofold-dark.webp', caption: 'The same screens in dark mode' },
@@ -78,26 +105,45 @@ export const projects = [
     index: '03',
     title: 'Listo! Disaster Ready',
     group: 'Games',
-    category: '3D Educational Game',
+    category: 'Capstone · 3D Game',
     year: '2026',
-    role: 'Team Strix Noctis',
+    role: 'Senior Developer · Strix Noctis',
     summary:
-      'A cozy first-person 3D game that teaches Filipino kids what to do in fires, earthquakes, typhoons, floods, landslides and volcanic eruptions, with firefighter Kuya Listo at their side.',
+      'A cozy first-person 3D game that teaches Filipino kids what to do in fires, earthquakes, typhoons, floods, landslides and volcanic eruptions, with firefighter Kuya Listo at their side. Our BSIT capstone project.',
     challenge:
       'Teach serious disaster safety to young kids without scaring them, and make it feel local: real Filipino places, two languages, and lessons that match the official preparedness handbook.',
     solution:
-      'Six chapters set in real places (Tondo, Marikina, Tacloban, Malabon, Itogon, Albay) with 18 missions, 18 wordless safety cards and a scrapbook-style safety journal. Kuya Listo guides on Easy, gives hints on Medium and lets kids go alone on Hard. Built in Unity 6 for Android and PC, in Filipino and English.',
-    stack: ['Unity', 'C#', 'Blender', 'UI/UX', 'Game Design'],
-    url: 'https://listo-website-testing.vercel.app/',
-    play: 'https://listo-website-testing.vercel.app/play/',
-    logo: 'https://listo-website-testing.vercel.app/assets/ui/ListoLogo.png',
+      'Six chapters set in real places (Tondo, Marikina, Tacloban, Malabon, Itogon, Albay), based on NDRRMC, PAGASA, PHIVOLCS and BFP guidelines. Kids learn before, during and after a disaster: pack a go-bag, play the mission, then answer a short lesson check. Built in Unity 6 for Android and the browser.',
+    result:
+      'We tested it with 15 students aged 13 to 17. Their average self-rating rose from 3.95 to 4.57 out of 5 after playing, and all five areas we measured improved significantly.',
+    stats: [
+      { value: '6', label: 'disasters' },
+      { value: '18', label: 'missions' },
+      { value: '18', label: 'safety cards' },
+      { value: '+15.7%', label: 'post-test rating' }
+    ],
+    features: [
+      'Pack the Go-Bag: choose what belongs in an emergency kit',
+      'First-person missions in 3D homes and towns, against the clock',
+      'Lesson checks that ask what to do in a new situation',
+      'Kuya Listo guides on Easy, hints on Medium and steps back on Hard',
+      'Wordless safety cards that work in Filipino and English',
+      'My Safety Journal keeps each player’s stars, cards and progress'
+    ],
+    stack: ['Unity', 'C#', 'Blender', 'TypeScript', 'UI/UX'],
+    url: 'https://listo-disaster-ready.vercel.app/',
+    play: 'https://listo-disaster-ready.vercel.app/play/',
+    video: 'https://youtu.be/1TZoFTSDmcw',
+    logo: 'https://listo-disaster-ready.vercel.app/assets/ui/ListoLogo.png',
     images: [
-      { src: 'https://listo-website-testing.vercel.app/assets/ui/MenuBackdrop.png', caption: 'Main menu: Mayon Volcano across a lily pond' },
-      { src: 'https://listo-website-testing.vercel.app/assets/design/menu_art_preview.png', caption: 'Menu art, chapter photos, portraits and icons' },
-      { src: 'https://listo-website-testing.vercel.app/assets/design/journal_chapters_preview.png', caption: 'My Safety Journal: choose a chapter' },
-      { src: 'https://listo-website-testing.vercel.app/assets/design/my_cards_preview.png', caption: 'My Cards: the 18 safety cards album' },
-      { src: 'https://listo-website-testing.vercel.app/assets/design/kuya_listo_turnaround.png', caption: 'Kuya Listo character turnaround' },
-      { src: 'https://listo-website-testing.vercel.app/assets/design/city_kit_preview.png', caption: 'City kit pieces built in Blender' }
+      { src: 'https://listo-disaster-ready.vercel.app/assets/ui/MenuBackdrop.png', caption: 'Main menu: Mayon Volcano across a lily pond' },
+      { src: 'https://listo-disaster-ready.vercel.app/strixnoctis/a/mission.jpg', caption: 'Fire mission: smoke in the house' },
+      { src: 'https://listo-disaster-ready.vercel.app/strixnoctis/a/gobag.jpg', caption: 'Pack the Go-Bag before the timer runs out' },
+      { src: 'https://listo-disaster-ready.vercel.app/strixnoctis/a/lesson.jpg', caption: 'Lesson check after a mission' },
+      { src: 'https://listo-disaster-ready.vercel.app/assets/design/journal_chapters_preview.png', caption: 'My Safety Journal: choose a chapter' },
+      { src: 'https://listo-disaster-ready.vercel.app/strixnoctis/a/cards.jpg', caption: 'My Cards: the 18 safety cards album' },
+      { src: 'https://listo-disaster-ready.vercel.app/assets/design/kuya_listo_turnaround.png', caption: 'Kuya Listo character turnaround' },
+      { src: 'https://listo-disaster-ready.vercel.app/assets/design/city_kit_preview.png', caption: 'City kit pieces built in Blender' }
     ],
     accent: 'linear-gradient(135deg, #0c1a12 0%, #050505 60%), radial-gradient(circle at 80% 20%, #3dff8a44, transparent 50%)'
   },
@@ -114,7 +160,21 @@ export const projects = [
     challenge:
       'Keep a top-down action game fresh across twelve levels of endless orc waves, while it still runs free in a desktop browser.',
     solution:
-      'Five heroes you can swap mid-fight, 23 upgrade cards, a traveling merchant, elite orcs, survive/defend/rescue missions and three multi-phase boss fights.',
+      'Every level changes the goal: clear the room, survive the timer, guard the war banner or lead a prisoner home. Between levels you pick an upgrade card and visit the merchant, and swapping heroes mid-fight lands with a shockwave, so no two runs play the same.',
+    stats: [
+      { value: '12', label: 'levels' },
+      { value: '5', label: 'heroes' },
+      { value: '23', label: 'upgrade cards' },
+      { value: '3', label: 'boss fights' }
+    ],
+    features: [
+      'Take three of five heroes and swap any time with 1, 2 and 3',
+      'Every hero has a passive, a skill and a special attack',
+      'Eight kinds of orc, from grunts to archers and brutes',
+      'Shielded, exploding and shaman elites from Level 4',
+      'A traveling merchant to spend coins at between levels',
+      'Zorc, the Impaler: a three-phase final boss'
+    ],
     stack: ['Unity', 'C#', 'Pixel Art', 'Game Design'],
     url: 'https://dungeon-siege.vercel.app/',
     play: 'https://dungeon-siege.vercel.app/play/',
@@ -132,7 +192,7 @@ export const stack = {
   'Front-end': ['HTML', 'CSS', 'JavaScript', 'Svelte', 'SvelteKit', 'Tailwind'],
   'Design': ['Figma', 'UI/UX', 'Canva', 'Prototyping'],
   'Tools': ['Git', 'GitHub', 'Vercel', 'Supabase', 'VS Code'],
-  'Games': ['Unity', 'C#', '3D', 'Pixel art', 'Level design']
+  'Games': ['Unity', 'C#', 'Three.js', 'Blender', 'Pixel art', 'Level design']
 };
 
 export const expertise = [
