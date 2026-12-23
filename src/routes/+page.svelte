@@ -443,7 +443,7 @@
       <div class="pm-foot">
         {#if current.url}<a class="btn solid" href={current.url} target="_blank" rel="noreferrer">Live site ↗</a>
         {:else}<span class="priv mono">Private app, sign-in only</span>{/if}
-        {#if current.play}<a class="btn" href={current.play} target="_blank" rel="noreferrer">Play ▶</a>{/if}
+        {#if current.play}<a class="btn" href={current.play} target="_blank" rel="noreferrer">{current.playLabel ?? 'Play ▶'}</a>{/if}
         {#if current.video}<a class="btn" href={current.video} target="_blank" rel="noreferrer">Trailer ↗</a>{/if}
         <button class="btn next" onclick={() => stepProject(1)}>Next: {projects[(pi + 1) % projects.length].title} →</button>
       </div>

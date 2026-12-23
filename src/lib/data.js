@@ -96,6 +96,8 @@ export const projects = [
     ],
     stack: ['JavaScript', 'Supabase', 'PWA', 'UI/UX', 'Vercel'],
     url: 'https://meet-twofold.vercel.app/',
+    play: 'https://twofold-us.vercel.app/',
+    playLabel: 'Open app ↗',
     images: [
       { src: '/projects/twofold-2-cover.webp', caption: 'Twofold' },
       { src: '/projects/twofold-2-welcome.webp', caption: 'Welcome screens' },
