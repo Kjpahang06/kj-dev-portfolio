@@ -25,6 +25,7 @@ export const profile = {
 export const projects = [
   {
     id: 'our-universe',
+    focus: '50% 0%',
     icon: '/projects/our-universe-icon.webp',
     index: '01',
     title: 'Our Universe',
@@ -56,7 +57,7 @@ export const projects = [
     url: 'https://our-universe-world.vercel.app/',
     play: 'https://our-universe-3d.vercel.app',
     images: [
-      { src: 'https://our-universe-world.vercel.app/og.jpg', caption: 'Our Universe' },
+      { src: '/projects/our-universe-home.webp', caption: 'The official website' },
       { src: 'https://our-universe-world.vercel.app/_app/immutable/assets/01-home.otpRXoLf.jpg', caption: 'Your first room' },
       { src: 'https://our-universe-world.vercel.app/_app/immutable/assets/07-customise-characters.DeV3oja9.jpg', caption: 'Picking out a look' },
       { src: 'https://our-universe-world.vercel.app/_app/immutable/assets/06-decorate.CECGzXCN.jpg', caption: 'Shopping for furniture' },
