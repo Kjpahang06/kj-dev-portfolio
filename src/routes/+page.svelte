@@ -207,7 +207,7 @@
       <button class="proj" data-p={p.id} animate:flip={{ duration: 550, easing: cubicOut }} style="--span:{span(i, shown.length)}" onclick={() => openProject(p)} use:reveal={{ delay: (i % 2) * 120 }} use:tiltAction>
         <div class="thumb" class:sk={p.images.length} style="background:{p.accent}">
           <span class="big serif">{p.title}</span>
-          {#if p.images.length}<img class="shot" style:object-position={p.focus} style:transform-origin={p.focus} src={sized(p.images[0].src, 1600)} alt="{p.title} screenshot" loading="lazy" onerror={(e) => fallback(e, p.images[0].src)} use:skel />{/if}
+          {#if p.images.length}<img class="shot" style:object-position={p.focus} style:transform-origin={p.focus} src={sized(p.cover ?? p.images[0].src, 1600)} alt="{p.title} screenshot" loading="lazy" onerror={(e) => fallback(e, p.cover ?? p.images[0].src)} use:skel />{/if}
           <span class="live mono" class:private={!p.url}><i></i> {p.url ? 'Live' : 'Private app'}</span>
         </div>
         <div class="meta" class:has-icon={p.icon}>

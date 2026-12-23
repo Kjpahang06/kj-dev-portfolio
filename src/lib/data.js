@@ -68,6 +68,8 @@ export const projects = [
   },
   {
     id: 'twofold',
+    cover: '/projects/twofold-card.webp',
+    focus: '50% 0%',
     icon: '/projects/twofold-icon.webp',
     index: '02',
     title: 'Twofold',
@@ -99,7 +101,7 @@ export const projects = [
     play: 'https://twofold-us.vercel.app/',
     playLabel: 'Open app ↗',
     images: [
-      { src: '/projects/twofold-2-cover.webp', caption: 'Twofold' },
+      { src: '/projects/twofold-home.webp', caption: 'The official website' },
       { src: '/projects/twofold-2-welcome.webp', caption: 'Welcome screens' },
       { src: '/projects/twofold-2-chat.webp', caption: 'Chat, Instants and shared chat themes' },
       { src: '/projects/twofold-2-together.webp', caption: 'Home and the Together page' },
