@@ -231,7 +231,7 @@
   <div class="icons" aria-label="Technologies">
     <div class="itrack">
       {#each [...techIcons, ...techIcons] as name}
-        <span class="ic" title={name}><span class="ic-box"><Icon {name} size={30} /></span><i class="mono">{name}</i></span>
+        <span class="ic" title={name}><span class="ic-box"><Icon {name} size={30} brand /></span><i class="mono">{name}</i></span>
       {/each}
     </div>
   </div>
@@ -244,7 +244,7 @@
     {#key stackTab}
       {#each stack[stackTab] as t, i}
         <div class="tool" style="animation-delay:{i * 50}ms">
-          <div class="tool-top"><span class="tool-ic"><Icon name={t} size={20} /></span><span class="mono small">{String(i + 1).padStart(2, '0')}</span></div>
+          <div class="tool-top"><span class="tool-ic"><Icon name={t} size={20} brand /></span><span class="mono small">{String(i + 1).padStart(2, '0')}</span></div>
           <span class="serif name">{t}</span>
           <span class="mono small g">{stackTab}</span>
         </div>
@@ -441,7 +441,7 @@
         {/if}
         {#if current.ai}<div class="m-card pm-ai"><p class="eyebrow">How AI helped</p><p>{current.ai}</p></div>{/if}
         <p class="eyebrow">Built with</p>
-        <div class="tags pm-tags">{#each current.stack as s}<span><Icon name={s} size={13} /> {s}</span>{/each}</div>
+        <div class="tags pm-tags">{#each current.stack as s}<span><Icon name={s} size={13} brand /> {s}</span>{/each}</div>
       </div>
 
       <div class="pm-foot">
@@ -697,7 +697,7 @@
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
   .itrack { display: inline-flex; gap: 1.1rem; animation: marq 40s linear infinite; padding: .2rem 0 1.4rem; }
   .icons:hover .itrack { animation-play-state: paused; }
-  .ic { position: relative; display: flex; flex-direction: column; align-items: center; color: var(--muted); transition: color .3s; }
+  .ic { position: relative; display: flex; flex-direction: column; align-items: center; color: var(--text); transition: color .3s; }
   .ic-box { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 1rem; border: 1px solid var(--line); background: var(--panel);
     transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .3s, box-shadow .3s; }
   .ic:hover { color: var(--text); }
