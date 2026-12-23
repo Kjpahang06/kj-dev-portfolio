@@ -208,10 +208,10 @@
         <div class="thumb" class:sk={p.images.length} style="background:{p.accent}">
           <span class="big serif">{p.title}</span>
           {#if p.images.length}<img class="shot" style:object-position={p.focus} style:transform-origin={p.focus} src={sized(p.images[0].src, 1600)} alt="{p.title} screenshot" loading="lazy" onerror={(e) => fallback(e, p.images[0].src)} use:skel />{/if}
-          {#if p.logo}<img class="plogo" src={sized(p.logo, 828)} alt="" loading="lazy" onerror={(e) => fallback(e, p.logo)} />{/if}
           <span class="live mono" class:private={!p.url}><i></i> {p.url ? 'Live' : 'Private app'}</span>
         </div>
-        <div class="meta">
+        <div class="meta" class:has-icon={p.icon}>
+          {#if p.icon}<img class="app-ic" src={p.icon} alt="" width="96" height="96" loading="lazy" />{/if}
           <p class="mono small">{p.index} · {p.category} · {p.year}</p>
           <h3 class="serif">{p.title}</h3>
           <p class="desc">{p.summary}</p>
@@ -619,7 +619,12 @@
   .proj { transition: opacity .9s ease var(--rd, 0ms), filter .9s ease var(--rd, 0ms), border-color .3s, transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .4s; }
   .proj:hover { box-shadow: 0 30px 60px -30px var(--shadow), 0 0 40px -20px var(--glow); }
   .thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 55%, #050505cc); pointer-events: none; }
-  .plogo { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); width: 46%; z-index: 2; filter: drop-shadow(0 6px 20px #000); }
+  /* app icon, centered where the picture meets the text */
+  .meta { position: relative; }
+  .meta.has-icon { padding-top: 3.6rem; }
+  .app-ic { position: absolute; left: 50%; top: -52px; width: 96px; height: 96px; margin-left: -48px; border-radius: 24px; z-index: 3;
+    border: 4px solid var(--panel); box-shadow: 0 14px 30px -10px #000a; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+  .proj:hover .app-ic { transform: translateY(-5px) scale(1.05); }
   .live { z-index: 2; }
 
   /* project modal */

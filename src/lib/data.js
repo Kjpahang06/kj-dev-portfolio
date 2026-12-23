@@ -25,6 +25,7 @@ export const profile = {
 export const projects = [
   {
     id: 'our-universe',
+    icon: '/projects/our-universe-icon.webp',
     index: '01',
     title: 'Our Universe',
     group: 'Games',
@@ -66,6 +67,7 @@ export const projects = [
   },
   {
     id: 'twofold',
+    icon: '/projects/twofold-icon.webp',
     index: '02',
     title: 'Twofold',
     group: 'Apps',
@@ -104,6 +106,7 @@ export const projects = [
   },
   {
     id: 'listo',
+    icon: '/projects/listo-icon.webp',
     index: '03',
     title: 'Listo! Disaster Ready',
     group: 'Games',
@@ -149,6 +152,7 @@ export const projects = [
   },
   {
     id: 'dungeon-siege',
+    icon: '/projects/dungeon-siege-icon.webp',
     index: '04',
     title: 'Dungeon Siege',
     group: 'Games',
@@ -179,9 +183,9 @@ export const projects = [
     url: 'https://dungeon-siege.vercel.app/',
     play: 'https://dungeon-siege.vercel.app/play/',
     // which part of the cover the card keeps when it crops (x y); 0% = top
-    focus: '50% 30%',
+    focus: '50% 0%',
     images: [
-      { src: '/projects/dungeon-siege-cover.webp', caption: 'Five heroes against the horde' },
+      { src: '/projects/dungeon-siege-home.webp', caption: 'The official website' },
       { src: 'https://dungeon-siege.vercel.app/img/shot-defend.jpg', caption: 'Holding the banner' },
       { src: 'https://dungeon-siege.vercel.app/img/shot-rescue.jpg', caption: 'A prisoner waits below' },
       { src: 'https://dungeon-siege.vercel.app/img/shot-survive.jpg', caption: 'The horde never stops' }
