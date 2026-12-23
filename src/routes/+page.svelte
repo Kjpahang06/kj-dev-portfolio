@@ -25,7 +25,7 @@
   let allShots = $state(false);
   const socials = profile.socials.filter((s) => s.href !== '#');
   const hasEmail = !profile.email.endsWith('@example.com');
-  const article = (w) => (/^(IT|[aeio])/.test(w) ? 'An' : 'A');
+  const article = (w) => (/^(IT|AI|[aeio])/.test(w) ? 'An' : 'A');
   // where popups grow from (and shrink back to)
   let lastId, lastSrc;
   const cardEl = () => document.querySelector(`[data-p="${lastId}"]`);
@@ -327,6 +327,9 @@
       play and explore. I've made a cozy 3D game for couples, a private messaging app for two, a pixel-art horde survival game and a disaster-safety game for kids. I care about the details:
       smooth motion, clean layouts and interfaces that just feel right.
     </p>
+    <p class="sub">
+      I build with AI tools like Claude and Unity MCP. I plan the idea, direct the work, then test and refine it until it feels right.
+    </p>
     <div class="ctas">
       <button class="btn solid" use:magnetic onclick={() => (contactOpen = true)}>Start a conversation ↗</button>
       <a class="btn" href="https://github.com/Kjpahang06" target="_blank" rel="noreferrer">GitHub ↗</a>
@@ -436,6 +439,7 @@
           <p class="eyebrow">What’s inside</p>
           <ul class="pm-feats">{#each current.features as f}<li>{f}</li>{/each}</ul>
         {/if}
+        {#if current.ai}<div class="m-card pm-ai"><p class="eyebrow">How AI helped</p><p>{current.ai}</p></div>{/if}
         <p class="eyebrow">Built with</p>
         <div class="tags pm-tags">{#each current.stack as s}<span><Icon name={s} size={13} /> {s}</span>{/each}</div>
       </div>
@@ -680,9 +684,10 @@
   .pm-stats li { border: 1px solid var(--line); border-radius: .9rem; padding: .9rem 1rem; background: var(--panel-2); }
   .pm-stats b { display: block; font-size: 1.9rem; font-weight: 400; line-height: 1.1; color: color-mix(in srgb, var(--green) 72%, var(--text)); }
   .pm-stats span { font-size: .8rem; color: var(--muted); }
-  .pm-result p:last-child { line-height: 1.6; font-size: .95rem; }
+  .pm-result p:last-child, .pm-ai p:last-child { line-height: 1.6; font-size: .95rem; }
   .pm-foot .btn { white-space: nowrap; }
   .pm-result { margin: 0 0 1.4rem; border-color: var(--green); }
+  .pm-ai { margin: 0 0 1.4rem; }
   .pm-feats { list-style: none; padding: 0; margin: .7rem 0 1.4rem; display: grid; grid-template-columns: 1fr 1fr; gap: .55rem 1.6rem; }
   .pm-feats li { position: relative; padding-left: 1.2rem; font-size: .92rem; line-height: 1.5; color: var(--soft); }
   .pm-feats li::before { content: ''; position: absolute; left: 0; top: .55em; width: .45rem; height: .45rem; border-radius: 50%; background: var(--green); }

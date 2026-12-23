@@ -2,7 +2,7 @@
 import {
   siUnity, siDotnet, siSvelte, siJavascript, siTypescript, siHtml5, siCss, siTailwindcss, siThreedotjs,
   siFigma, siGit, siGithub, siVercel, siGoogle, siBlender, siNodedotjs, siVite, siAseprite, siItchdotio,
-  siGooglechrome, siMarkdown, siNpm, siSupabase, siPwa, siGsap
+  siGooglechrome, siMarkdown, siNpm, siSupabase, siPwa, siGsap, siClaudecode, siModelcontextprotocol
 } from 'simple-icons';
 
 // Simple 24x24 outline glyphs for things that aren't brands (drawn with stroke).
@@ -25,7 +25,7 @@ export const icons = {
   'TypeScript': siTypescript, 'HTML': siHtml5, 'HTML5': siHtml5, 'CSS': siCss, 'Tailwind': siTailwindcss, 'Three.js': siThreedotjs,
   'Figma': siFigma, 'Git': siGit, 'GitHub': siGithub, 'Vercel': siVercel, 'Google Sites': G.site, 'Google': siGoogle, 'Blender': siBlender,
   'Node.js': siNodedotjs, 'Vite': siVite, 'Aseprite': siAseprite, 'itch.io': siItchdotio, 'Chrome': siGooglechrome, 'Markdown': siMarkdown,
-  'npm': siNpm, 'Supabase': siSupabase, 'PWA': siPwa, 'GSAP': siGsap, 'VS Code': G.editor, 'Canva': G.palette, 'UI/UX': G.design, 'Prototyping': G.proto, '3D': G.cube, 'Pixel art': G.pixel, 'Pixel Art': G.pixel, 'Game Design': G.level,
+  'npm': siNpm, 'Supabase': siSupabase, 'PWA': siPwa, 'GSAP': siGsap, 'Claude Code': siClaudecode, 'Unity MCP': siModelcontextprotocol, 'Unity AI Assistant': siUnity, 'VS Code': G.editor, 'Canva': G.palette, 'UI/UX': G.design, 'Prototyping': G.proto, '3D': G.cube, 'Pixel art': G.pixel, 'Pixel Art': G.pixel, 'Game Design': G.level,
   'Level design': G.level, 'Design': G.layers
 };
 

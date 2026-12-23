@@ -8,7 +8,7 @@ export const profile = {
   last: 'Pahang',
   handle: '@kjpahang06',
   location: 'Philippines',
-  roles: ['web developer', 'game builder', 'UI/UX designer', 'IT student'],
+  roles: ['AI-assisted developer', 'web developer', 'game builder', 'UI/UX designer', 'IT student'],
   tagline:
     'Building interactive web experiences, browser games and clean, human-centered interfaces — one project at a time.',
   // TODO: put the email you want people to contact you at.
@@ -53,6 +53,7 @@ export const projects = [
       'Collect treasures and spend stars on furniture and new places',
       'A 3D landing page that reuses the game’s own characters and rooms'
     ],
+    ai: 'I built the game and its website with Claude as a coding partner: I set the direction, tried each version and kept refining it.',
     stack: ['Three.js', 'SvelteKit', 'Supabase', 'GSAP', 'Vercel'],
     url: 'https://our-universe-world.vercel.app/',
     play: 'https://our-universe-3d.vercel.app',
@@ -96,6 +97,7 @@ export const projects = [
       'Light and dark mode',
       'Installs on the home screen, no app store needed'
     ],
+    ai: 'I designed and built the official website with Claude, going through several versions of the look and the animations.',
     stack: ['JavaScript', 'Supabase', 'PWA', 'UI/UX', 'Vercel'],
     url: 'https://meet-twofold.vercel.app/',
     play: 'https://twofold-us.vercel.app/',
@@ -140,6 +142,7 @@ export const projects = [
       'Wordless safety cards that work in Filipino and English',
       'My Safety Journal keeps each player’s stars, cards and progress'
     ],
+    ai: 'The official website was built with Claude.',
     stack: ['Unity', 'C#', 'Blender', 'TypeScript', 'UI/UX'],
     url: 'https://listo-disaster-ready.vercel.app/',
     play: 'https://listo-disaster-ready.vercel.app/play/',
@@ -184,6 +187,7 @@ export const projects = [
       'A traveling merchant to spend coins at between levels',
       'Zorc, the Impaler: a three-phase final boss'
     ],
+    ai: 'I worked with Claude and Unity MCP, which connects the AI to the Unity editor, on features like elite orcs, the traveling merchant and level goals.',
     stack: ['Unity', 'C#', 'Pixel Art', 'Game Design'],
     url: 'https://dungeon-siege.vercel.app/',
     play: 'https://dungeon-siege.vercel.app/play/',
@@ -203,6 +207,7 @@ export const stack = {
   'Front-end': ['HTML', 'CSS', 'JavaScript', 'Svelte', 'SvelteKit', 'Tailwind'],
   'Design': ['Figma', 'UI/UX', 'Canva', 'Prototyping'],
   'Tools': ['Git', 'GitHub', 'Vercel', 'Supabase', 'VS Code'],
+  'AI workflow': ['Claude Code', 'Unity MCP', 'Unity AI Assistant'],
   'Games': ['Unity', 'C#', 'Three.js', 'Blender', 'Pixel art', 'Level design']
 };
 
@@ -236,7 +241,7 @@ export const expertise = [
 // logos shown in the scrolling row (see src/lib/icons.js)
 export const techIcons = [
   'Unity', 'C#', 'Svelte', 'JavaScript', 'TypeScript', 'HTML5', 'CSS', 'Tailwind', 'Three.js', 'Blender',
-  'Figma', 'Aseprite', 'Git', 'GitHub', 'Vercel', 'Supabase', 'Vite', 'Node.js', 'itch.io'
+  'Claude Code', 'Unity MCP', 'Figma', 'Aseprite', 'Git', 'GitHub', 'Vercel', 'Supabase', 'Vite', 'Node.js', 'itch.io'
 ];
 
 export const highlights = [
